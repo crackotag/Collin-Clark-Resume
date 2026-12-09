@@ -72,6 +72,19 @@ body.using-device footer,body.using-device #stick{display:none}
 #device [hidden]{display:none}
 #resume-sheet figure{margin:0;text-align:center}#resume-sheet figure img{max-height:85dvh;margin:auto}#resume-sheet figcaption{background:#f7f1e6;padding:.65em 1em;line-height:1.35}
 dialog:has(#content){border-radius:3px}#close{position:absolute;right:6px;top:6px;bottom:auto;width:32px;height:32px;border-radius:50%;padding:0;background:transparent;color:#33453b;font-size:22px}body:has(dialog[open]) footer,body:has(dialog[open]) #stick{visibility:hidden}
+
+#grammarControls{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;background:#18392ff7;color:#fff8e8;border:1px solid #dabc86;border-radius:14px;padding:9px;box-shadow:0 5px 20px #0004;text-align:center;z-index:20}
+#grammarControls [hidden],#grammarControls[hidden]{display:none}
+.grammarModes,.grammarEdit,.grammarTypes{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+#grammarControls button,#grammarControls input{font:600 14px Arial;padding:9px 12px;color:#173829;background:#fff9ea;border:0;border-radius:6px;cursor:pointer}
+#grammarControls input{width:155px;cursor:text}
+#grammarControls button[aria-pressed=true]{background:#f4ce83}
+#grammarControls button:hover{box-shadow:inset 0 0 0 2px #ce9d46}
+#grammarControls button:disabled{opacity:.55}
+.grammarTypes button:before{content:"";display:inline-block;background:var(--chip);width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.grammarBuild>*{margin-top:7px}
+#grammarControls [role=status]{font-size:13px}
+@media(max-width:740px),(max-height:500px){#grammarControls{padding:5px;bottom:3px}#grammarControls button,#grammarControls input{font-size:12px;padding:7px 5px}#grammarControls input{width:112px}.grammarBuild>*{margin-top:4px}#grammarControls [role=status]{font-size:11px}}
 </style></head><body><canvas tabindex="0" aria-label="Walkable 3D résumé museum"></canvas>
 
 <footer><button id="use" hidden></button></footer>
@@ -23612,6 +23625,291 @@ for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(
   ],
   "talk": "In 2025, a former student’s parent invited me to speak to the Moon Valley Chapter of the National Charity League about the ways people use AI. I discussed healthy and unhealthy uses and shared examples from my own problem-solving. I only accepted payment in snickerdoodles."
 };
+</script><script>// Coordinates are measured from the bottom of the building surface.
+const grammarExamples = [
+ {sentence:'The quick brown fox jumps over the lazy dog', blocks:[
+  ['Noun','fox',308,0],['Adjective','brown',344,110],['Adjective','quick',344,220],
+  ['Article','The',350,330],['Verb','jumps',511,0],['Noun','dog',570,49],
+  ['Preposition','over',514,87],['Adjective','lazy',642,159],['Article','the',648,269]
+ ]},
+ {sentence:'A small bird sings softly',blocks:[
+  ['Noun','bird',308,0],['Adjective','small',344,110],['Article','A',350,220],
+  ['Verb','sings',511,0],['Adverb','softly',577,49]
+ ]},
+ {sentence:'The bright stars shimmer above the lake',blocks:[
+  ['Noun','stars',308,0],['Adjective','bright',344,110],['Article','The',350,220],
+  ['Verb','shimmer',511,0],['Noun','lake',570,49],['Preposition','above',514,87],
+  ['Article','the',648,159]
+ ]}
+];
+
+function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,leaveDevice}){
+ const cx=8.15,cz=-9.4,base=.93,unit=.0032,W=1080,H=448;
+ const table=fixture(cx,cz,0);
+ const exhibit={grammar:true,title:'Grammar Blocks',zone:1,x:cx,y:1.42,z:cz+.18,w:3.66,h:2.38,angle:0};
+ exhibits.push(exhibit);
+ table.box(0,.82,0,3.7,.11,1.05,'#a27d56');
+ for(const u of [-1.58,1.58])table.box(u,0,0,.13,.82,.87,'#604b37');
+ table.box(0,.51,.442,3.57,.31,.12,'#30443c');
+ table.box(0,base,-.155,3.57,H*unit,.09,'#25483f');
+ table.box(0,base+H*unit,-.155,3.57,.32,.1,'#725835');
+ table.block(1.45,.54);
+ const board=graphic(W*2,H*2,()=>{}),header=graphic(2160,192,()=>{});
+ const surface=graphic(W*2,H*2,()=>{});
+ const boardTexture=mat('grammarBoard',2,board),headerTexture=mat('grammarTitle',2,header);
+ const faces=mat('grammarFaces',2,surface);
+ table.panel('grammarBoard',base+H*unit/2,-.105,W*unit,H*unit);
+ table.panel('grammarTitle',base+H*unit+.16,-.10,3.55,.315);
+ const names=['Example 1','Example 2','Example 3','Create your own'];
+ const strip=graphic(2048,150,g=>{
+  g.fillStyle='#30443c';g.fillRect(0,0,2048,150);
+  names.forEach((label,i)=>{
+   g.fillStyle=i===3?'#e8bc75':'#fff5de';g.beginPath();g.roundRect(512*i+12,14,488,122,15);g.fill();
+   g.fillStyle='#203a32';g.textAlign='center';g.font='bold 49px Georgia';g.fillText(label,512*i+256,92);
+  });
+ });
+ mat('grammarButtons',2,strip);
+ table.panel('grammarButtons',.665,.508,3.45,.25);
+ // Each rectangle describes solid space, so the L and T cutouts stay usable.
+ const shapes={
+  Noun:['#0b5394',203,110],Verb:['#cc0000',262,49],
+  Adjective:['#38761d',130,110],Adverb:['#ff9900',130,110],
+  Article:['#999999',118,76],
+  Preposition:['#434343',128,128,[[0,0,56,72],[0,72,128,56]]],
+  Conjunction:['#ffff00',163,56,[[0,19,18,18],[18,0,127,56],[145,19,18,18]]],
+  Verbal:['#ff00ff',152,146,[[31,0,90,90],[0,90,152,56]]]
+ };
+ function shape(kind){
+  const [color,w,h,rects]=shapes[kind];
+  return {color,w,h,rects:rects||[[0,0,w,h]]};
+ }
+ const controls=document.createElement('section');
+ controls.id='grammarControls';controls.hidden=true;
+ controls.innerHTML=`<div class="grammarModes"></div><div class="grammarBuild" hidden>
+ <div class="grammarTypes"></div>
+ <div class="grammarEdit"><input aria-label="Word for block" maxlength="22" placeholder="Type a word" autocomplete="off">
+ <button data-action="rename">Rename</button><button data-action="remove">Remove</button>
+ <button data-action="undo">Undo</button><button data-action="cancel">Cancel</button></div>
+ <div role="status"></div></div>`;
+ document.body.append(controls);
+ const find=s=>controls.querySelector(s),input=find('input'),status=find('[role=status]');
+ const modes=find('.grammarModes'),types=find('.grammarTypes');
+ let mode=0,custom=[],nextId=1,kind=null,selected=null,active=false,targets=[];
+ const history=[];
+ function button(parent,label,fn){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b;
+ }
+ names.forEach((label,i)=>button(modes,label,()=>choose(i)));
+ button(modes,'Step back',leaveDevice);
+ for(const type of Object.keys(shapes)){
+  const b=button(types,type,()=>{
+   selected=null;kind=type;input.value='';render();input.focus();
+  });
+  b.style.setProperty('--chip',shape(type).color);
+  if(type==='Verbal')b.title='Infinitive or gerund';
+ }
+ function reset(){selected=null;kind=null;input.value='';}
+ function choose(i){
+  reset();mode=i;find('.grammarBuild').hidden=mode!==3;
+  render();if(active)fit();
+ }
+ function checkpoint(){
+  history.push(custom.map(b=>({...b})));if(history.length>60)history.shift();
+ }
+ function family(id){
+  const ids=new Set([id]);
+  for(let i=0;i<custom.length;i++)for(const b of custom)if(ids.has(b.parent))ids.add(b.id);
+  return ids;
+ }
+ function overlaps(a,b){
+  return shape(a.kind).rects.some(([x,y,w,h])=>shape(b.kind).rects.some(([u,v,r,s])=>
+   a.x+x<b.x+u+r&&b.x+u<a.x+x+w&&a.y+y<b.y+v+s&&b.y+v<a.y+y+h));
+ }
+ // A joint holds the child and all descendants. Reject the entire move on collision.
+ function options(){
+  if(!kind)return [];
+  const moving=selected?family(selected.id):new Set();
+  const rest=custom.filter(b=>!moving.has(b.id));
+  const anchor=selected||{id:nextId,kind,x:0,y:0};
+  const branch=selected?custom.filter(b=>moving.has(b.id)):[anchor];
+  const slots=[];
+  function add(x,y,parent){
+   const dx=x-anchor.x,dy=y-anchor.y;
+   const blocks=branch.map(b=>({...b,x:b.x+dx,y:b.y+dy}));
+   if(blocks.some(b=>b.x<0||b.y<0||b.x+shape(b.kind).w>W||b.y+shape(b.kind).h>H||rest.some(t=>overlaps(t,b))))return;
+   slots.push({x,y,parent,blocks});
+  }
+  const foot=kind==='Preposition'?28:shape(kind).w/2;
+  for(let x=60;x<W;x+=48)add(Math.round(x-foot),0,null);
+  // Snap adjacent words together even if their widths differ from the grid spacing.
+  for(const b of rest)if(b.y===0){
+   for(const x of [b.x-shape(kind).w,b.x+shape(b.kind).w]){
+    add(x,0,null);
+    if(slots.at(-1)?.x===x)for(let i=slots.length-2;i>=0;i--)
+     if(Math.abs(slots[i].x-x)<30)slots.splice(i,1);
+   }
+  }
+  for(const b of rest){
+   const {w,h}=shape(b.kind);
+   // A preposition can hook over the upper left corner of a noun.
+   if(kind==='Preposition'&&b.kind==='Noun')add(b.x-56,b.y+h-72,b.id);
+   const offsets=b.kind==='Verb'&&kind==='Noun'?[foot,w-foot]:
+     b.kind==='Noun'&&kind==='Adjective'?[foot,w/2,w-foot]:b.kind==='Article'?[w/2]:w>=190?[w*.25,w*.5,w*.75]:[w/2];
+   for(const offset of offsets)add(Math.round(b.x+offset-foot),b.y+h,b.id);
+  }
+  return slots.map(t=>({...t,px:t.x+foot,py:t.y+14}));
+ }
+ function place(t){
+  const word=input.value.trim();
+  if(!word){status.textContent='Type a word before placing the block.';input.focus();return;}
+  checkpoint();
+  const root=selected?selected.id:nextId++;
+  const moved=new Set(t.blocks.map(b=>b.id));
+  custom=custom.filter(b=>!moved.has(b.id)).concat(t.blocks.map(b=>b.id===root?{...b,word,parent:t.parent}:b));
+  reset();render();
+ }
+ find('[data-action=cancel]').onclick=()=>{reset();render();};
+ find('[data-action=undo]').onclick=()=>{if(history.length)custom=history.pop();reset();render();};
+ find('[data-action=rename]').onclick=()=>{
+  if(!selected||!input.value.trim())return;
+  checkpoint();selected.word=input.value.trim();reset();render();
+ };
+ find('[data-action=remove]').onclick=()=>{
+  if(!selected)return;
+  checkpoint();const ids=family(selected.id);custom=custom.filter(b=>!ids.has(b.id));reset();render();
+ };
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur();}};
+ const meshes=new Map();
+ function rebuild(id,material){
+  const group=groups.get(id);groups.delete(id);
+  let part=meshes.get(id);
+  if(!group){if(part)part.enabled=false;return;}
+  const mesh=new pc.Mesh(app.graphicsDevice);
+  mesh.setPositions(group.p);mesh.setIndices(group.ix);mesh.setNormals(group.n);
+  mesh.setColors32(new Uint8Array(group.c));mesh.setUvs(0,group.u);mesh.update();
+  if(!part){
+   part=new pc.Entity(id);app.root.addChild(part);
+   part.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,materials.get(material),part)]});
+   meshes.set(id,part);
+  }else{
+   part.render.meshInstances[0].mesh=mesh;
+   part.enabled=true;
+  }
+ }
+ function context(canvas){
+  const g=canvas.getContext('2d');g.setTransform(2,0,0,-2,0,canvas.height);
+  g.clearRect(0,0,canvas.width/2,canvas.height/2);return g;
+ }
+ function drawBlock(g,b){
+  const {color,w,h,rects}=shape(b.kind);
+  const article=b.kind==='Article';
+  const point=([x,y],z)=>[cx+(b.x+x-W/2)*unit,base+(b.y+y)*unit,cz+z];
+  g.save();g.translate(b.x,b.y);
+  for(const [x,y,r,s] of rects){
+   const poly=article?[[1,1],[w-1,1],[w/2,h-1],[w/2,h-1]]:
+    [[x,y],[x+r,y],[x+r,y+s],[x,y+s]];
+   const front=poly.map(v=>point(v,.18)),back=poly.map(v=>point(v,-.085));
+   const uv=poly.flatMap(([u,v])=>[(b.x+u)/W,(b.y+v)/H]);
+   quad('wordFaces','#ffffff',...front,uv);
+   quad('wordEdges',color,...back);
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    if(article&&i===2)continue;
+    quad('wordEdges',color,back[i],back[j],front[j],front[i]);
+   }
+   g.fillStyle=color;g.fillRect(x,y,r,s);
+   g.beginPath();poly.forEach(([a,d])=>g.lineTo(a,d));g.closePath();
+   g.lineWidth=3;g.strokeStyle=selected===b?'#fff6bc':'#14242166';g.stroke();
+  }
+  const labelY=article?21:rects.length===2?h-28:h/2;
+  const labelW=article?64:Math.min(w*.81,154);
+  g.translate(w/2,labelY);g.scale(1,-1);
+  g.fillStyle='#f7f6f1';g.beginPath();g.roundRect(-labelW/2,-16,labelW,32,6);g.fill();
+  g.fillStyle='#172320';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(b.word,0,1,labelW-6);g.restore();
+ }
+ function render(){
+  const building=mode===3;
+  const blocks=building?custom:grammarExamples[mode].blocks.map(([kind,word,x,y])=>({kind,word,x,y}));
+  const g=context(surface),bg=context(board),title=header.getContext('2d');
+  title.fillStyle='#193a33';title.fillRect(0,0,2160,192);
+  title.textAlign='center';title.fillStyle='#f3d191';title.font='bold 73px Georgia';
+  title.fillText('Grammar Blocks',1080,78);
+  title.fillStyle='#fff9ea';title.font='49px Arial';
+  title.fillText(building?'Create your own':grammarExamples[mode].sentence,1080,151);
+  bg.fillStyle='#24483f';bg.fillRect(0,0,W,H);
+  if(building){
+   bg.fillStyle='#b4d1bf55';
+   for(let x=12;x<W;x+=48)for(let y=14;y<H;y+=48){
+    bg.beginPath();bg.arc(x,y,2.4,0,Math.PI*2);bg.fill();
+   }
+  }
+  for(const b of blocks)drawBlock(g,b);
+  targets=options();
+  for(const t of targets){
+   const mark=(dx,dy)=>[cx+(t.px+dx-W/2)*unit,base+(t.py+dy)*unit,cz+.184];
+   for(let i=0;i<16;i++){
+    const p=a=>mark(13*Math.cos(a*Math.PI/8),13*Math.sin(a*Math.PI/8));
+    quad('joints','#ffda85',mark(0,0),p(i),p(i+1),p(i+1));
+   }
+   for(const [r,s] of [[7,1.6],[1.6,7]]){
+    const pt=(x,y)=>{const v=mark(x,y);v[2]+=.002;return v;};
+    quad('joints','#203d36',pt(-r,-s),pt(r,-s),pt(r,s),pt(-r,s));
+   }
+  }
+  rebuild('joints','flat');
+  rebuild('wordFaces','grammarFaces');rebuild('wordEdges','solid');
+  boardTexture.upload();headerTexture.upload();faces.upload();
+  Array.from(modes.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+  Array.from(types.children).forEach(b=>b.setAttribute('aria-pressed',b.textContent===kind));
+  for(const action of ['remove','rename'])find('[data-action='+action+']').hidden=!selected;
+  find('[data-action=remove]').textContent=selected&&family(selected.id).size>1?'Remove stack':'Remove';
+  find('[data-action=undo]').disabled=!history.length;
+  find('[data-action=cancel]').hidden=!kind;
+  status.textContent=!kind?'Choose a block type or select a placed word to move it.':
+   !targets.length?'No space here. Move another block or choose a smaller type.':
+   selected?'Tap a gold point to move the block and anything stacked on it.':'Type a word, then tap a gold point to place it.';
+  app.renderNextFrame=true;
+ }
+ function fit(){
+  const available=Math.max(120,innerHeight-controls.offsetHeight-22);
+  const px=Math.min(innerWidth*.94/3.7,available/1.95);
+  const distance=2.35;
+  camera.camera.fov=360/Math.PI*Math.atan(innerHeight/(2*distance*px));
+  camera.setEulerAngles(0,0,0);
+  camera.setPosition(cx,base+H*unit+.32+(available-1.95*px)/2/px-innerHeight/2/px,cz+.18+distance);
+  app.renderNextFrame=true;
+ }
+ function tap(event){
+  if(mode!==3)return;
+  const o=camera.getPosition();
+  const ray=camera.camera.screenToWorld(event.clientX,event.clientY,1).sub(o);
+  function local(depth){
+   const t=(cz+depth-o.z)/ray.z;
+   return [(o.x+ray.x*t-cx)/unit+W/2,(o.y+ray.y*t-base)/unit];
+  }
+  const [x,y]=local(.18),[gx,gy]=local(.184);
+  const hit=custom.find(b=>{
+   const u=x-b.x,v=y-b.y;
+   const {w,h,rects}=shape(b.kind);
+   if(b.kind==='Article')return v>=0&&v<=h&&Math.abs(u-w/2)<=w/2*(1-v/h);
+   return rects.some(([a,d,r,s])=>u>=a&&u<=a+r&&v>=d&&v<=d+s);
+  });
+  const nearest=targets.map(t=>({t,d:Math.hypot(t.px-gx,t.py-gy)})).sort((a,b)=>a.d-b.d)[0];
+  if(nearest&&nearest.d<=18){place(nearest.t);fit();return;}
+  if(hit){
+   selected=hit;kind=hit.kind;input.value=hit.word;render();fit();return;
+  }
+  if(nearest&&nearest.d<=33){place(nearest.t);fit();}
+ }
+ const observer=new ResizeObserver(()=>{if(active)fit();});
+ observer.observe(controls);
+ render();
+ return {exhibit,fit,tap,
+  open(index){app.root.findByName('grammarButtons').enabled=false;active=true;controls.hidden=false;choose(index??mode);},
+  close(){app.root.findByName('grammarButtons').enabled=true;active=false;controls.hidden=true;choose(0);}
+ };
+}
 </script><script>// Static geometry is grouped by surface. All coordinates are in museum metres.
 async function buildMuseum(app, assets) {
 const canvas=app.graphicsDevice.canvas, TAU=Math.PI*2, groups=new Map(), materials=new Map();
@@ -24171,6 +24469,7 @@ for(const side of [-1,1]){
  sconce(side*.12,northWallCenter,side*Math.PI/2);
 }
 
+const grammar=createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,leaveDevice});
 const shadows=bakeSunShadows();
 for(const m of materials.values())m.setParameter('shadowMap',shadows);
 mat('desert-sky',5,await load(assets.clouds));box(0,-55,0,150,120,150,'#ffffff',0,'desert-sky');
@@ -24285,7 +24584,7 @@ reader.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDef
 function details(e){
  if(e.remote||e.talk){useDevice(e);return;}
  if(e.print!==undefined){useDevice(e);return;}
- if(e.desk){useDevice(e);return;}
+ if(e.grammar||e.desk){useDevice(e);return;}
  if(e.book){openBook();return;}
  if(e.video){screening(e);return;}
  if(e.resume){cv();return;}
@@ -24307,7 +24606,16 @@ function setView(){moveTo({x,z,yaw,pitch});proximity();highlight(gaze()?.row??-1
 function hit(px,py){const r=canvas.getBoundingClientRect(),p=camera.camera.screenToWorld(px-r.left,py-r.top,1);
  const o=camera.getPosition(),v=p.sub(o).normalize();let best=null,min=Infinity;
  for(const e of objects){if((e.resume?'Rotunda':zones[e.zone])!==wing())continue;
- let dist,u,h;if(e.desk){
+ let dist,u,h;
+ if(e.grammar){
+  const t=(e.z+.328-o.z)/v.z,xx=o.x+v.x*t-e.x,yy=o.y+v.y*t;
+  if(t>0&&Math.abs(xx)<1.725&&yy>=.54&&yy<=.79){
+   if(t<min){min=t;best={exhibit:{...e,mode:Math.floor((xx+1.725)/3.45*4)},row:-1};}
+   continue;
+  }
+  dist=(e.z-o.z)/v.z;
+  if(Math.abs(o.x+v.x*dist-e.x)>1.85||Math.abs(o.y+v.y*dist-e.y)>1.28)continue;
+ }else if(e.desk){
   const boxes=[[e.x-1.21,.65,e.z-.58,e.x+1.21,2.06,e.z+.58],[e.seatX-.36,0,e.seatZ-.38,e.seatX+.36,1.14,e.seatZ+.38]];
   dist=Infinity;
   for(const box of boxes){let near=0,far=Infinity;for(const [i,k] of ['x','y','z'].entries()){
@@ -24332,6 +24640,7 @@ async function displaySlide(index){
 }
 // The camera and the live desktop share the same projected monitor bounds.
 function fitDevice(){
+ if(deviceTarget?.grammar)return grammar.fit();
  if(!deviceTarget)return;
  const target=deviceTarget;
  const desk=target.desk,print=target.print!==undefined;
@@ -24357,6 +24666,7 @@ function useDevice(target){
  keys.clear();resetStick();drag=null;
  deviceView={x,z,yaw,pitch};deviceTarget=target;
  document.body.classList.add('using-device');
+ if(target.grammar)return grammar.open(target.mode);
  fitDevice();
  if(target.desk){
   desktop.hidden=false;
@@ -24377,6 +24687,7 @@ function useDevice(target){
 }
 function leaveDevice(){
  if(!deviceView)return;
+ if(deviceTarget.grammar)grammar.close();
  if(deviceTarget.desk)appHome();
  desktop.hidden=deck.hidden=true;
  document.body.classList.remove('using-device');
@@ -24431,6 +24742,7 @@ $('#switch-film').hidden=!/^https?:$/.test(location.protocol)||!museumContent.yo
 function leaveScreen(){if(!returnView)return;player.replaceChildren();document.body.classList.remove('screening');const saved=returnView;screenExhibit=returnView=null;moveTo(saved);proximity();canvas.focus();}
 back.onclick=leaveScreen;window.addEventListener('resize',fitScreen);
 canvas.onpointerdown=e=>{if(deviceTarget){
+ if(deviceTarget.grammar)return grammar.tap(e);
  if(deviceTarget.desk)leaveDevice();
  else if(deviceTarget.talk||deviceTarget.remote)displaySlide(slideIndex+1);
  else leaveDevice();
@@ -24438,7 +24750,7 @@ canvas.onpointerdown=e=>{if(deviceTarget){
 }
 if(screenExhibit||drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);};
 canvas.onpointerleave=()=>highlight(gaze()?.row??-1);
-canvas.onpointermove=e=>{if(!drag){const row=hit(e.clientX,e.clientY)?.row??-1;highlight(row>=0?row:gaze()?.row??-1);return;}if(e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;if(drag.moved){yaw-=(e.clientX-drag.x)*.004;pitch=Math.min(1.3,Math.max(-1.25,pitch-(e.clientY-drag.y)*.0035));setView();}drag.x=e.clientX;drag.y=e.clientY;};
+canvas.onpointermove=e=>{if(deviceTarget)return;if(!drag){const row=hit(e.clientX,e.clientY)?.row??-1;highlight(row>=0?row:gaze()?.row??-1);return;}if(e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;if(drag.moved){yaw-=(e.clientX-drag.x)*.004;pitch=Math.min(1.3,Math.max(-1.25,pitch-(e.clientY-drag.y)*.0035));setView();}drag.x=e.clientX;drag.y=e.clientY;};
 canvas.onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){const obj=hit(e.clientX,e.clientY);if(obj?.row>=0)selectRole(obj.row);else if(obj&&obj.exhibit.type!=='timeline')details(obj.exhibit);}drag=null;};canvas.onpointercancel=()=>drag=null;
 window.onkeydown=e=>{if(deviceTarget){
  if(e.key==='Escape'){leaveDevice();return;}
