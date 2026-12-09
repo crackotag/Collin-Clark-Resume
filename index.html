@@ -23801,8 +23801,14 @@ compass.forEach((a,i)=>{const p=radius(a,R-.48,3.56);label('door'+i,zones[i],['N
 // Both faces name the destination across the threshold.
 function portal(x,z,angle,width,forward,reverse){
  const lintel=fixture(x,z,angle);
- lintel.box(0,2.88,0,width,1.57,.24,'#ebdfcb');
- lintel.box(0,2.88,0,width,.055,.32,'#a68d62');
+ // Wrap the wall ends so the projecting baseboards finish inside the jambs.
+ const casing=.09,opening=2.88,reveal=.04;
+ const outerWidth=width+2*(casing-reveal);
+ for(const side of [-1,1]){
+  lintel.box(side*(width/2+casing/2-reveal),0,0,casing,opening,.334,'#876f53');
+ }
+ lintel.box(0,opening,0,outerWidth,casing,.334,'#876f53');
+ lintel.box(0,opening+casing,0,width,4.45-opening-casing,.24,'#ebdfcb');
  for(const [side,zone] of [[angle,forward],[angle+Math.PI,reverse]]){
   const face=fixture(x,z,side);
   face.box(0,3.12,.14,3.21,.71,.03,'#a68d62');
@@ -23987,12 +23993,13 @@ const displays=designs.map((title,i)=>{
  exhibits.push(exhibit);
  return exhibit;
 });
-const letters=fixture(16.25,14.32,Math.PI);
+const lettersX=(12.25+17.35)/2;
+const letters=fixture(lettersX,14.32,Math.PI);
 letters.box(0,0,0,1.8,.91,.84,'#937c62');letters.box(0,.91,0,1.95,.07,.96,'#b49c7c');
 for(const u of [-.61,0,.61])letters.box(u,.981,0,.41,.016,.56,'#f2e9d6');
 label('letters-label','Letters of recommendation','CORRESPONDENCE');letters.panel('letters-label',.64,.426,1.55,.34);
 letters.block(.83,.44);
-exhibits.push({zone:3,x:16.25,z:13.89,y:.78,w:1.95,h:1.02,angle:Math.PI,title:'Letters of recommendation',body:'Three places reserved for letters of recommendation.'});
+exhibits.push({zone:3,x:lettersX,z:13.89,y:.78,w:1.95,h:1.02,angle:Math.PI,title:'Letters of recommendation',body:'Three places reserved for letters of recommendation.'});
 function workstation(zone,title,x,z,angle,appKey){
  const desk=fixture(x,z,angle);
  desk.box(0,.78,0,2.35,.11,1.10,'#927555');
@@ -24026,6 +24033,8 @@ function wallHeading(title,x,y,z,w,h,angle){
  }));
  panel(id,x,y,z,w,h,angle);
 }
+wallHeading('3D Printing and Modeling',caseX,2.53,.135,4.32,.56,0);
+wallHeading('Letters of Recommendation',lettersX,2.53,14.83,4.45,.57,Math.PI);
 wallHeading('Education',-2.65,3.48,-14.82,4.3,.62,0);
 wallHeading('Work History',-17.32,4.04,-7.5,5.3,.52,Math.PI/2);
 wallHeading('Woodworking',-17.32,3.42,7.5,5.2,.65,Math.PI/2);
@@ -24153,18 +24162,14 @@ function sconce(x,z,angle){
   group.u[2*k]=Math.sin(angle);group.u[2*k+1]=Math.cos(angle);
  }
 }
+// Center each pair on the short wall between the doorway and the rotunda.
+const crossWallCenter=(R+.15+9)/2;
+const northWallCenter=-(R+.15+8.8)/2;
 for(const side of [-1,1]){
- sconce(side*7.35,.12,0);
- sconce(side*7.35,-.12,Math.PI);
- sconce(side*13.3,-14.85,0);
- sconce(side*13.3,14.85,Math.PI);
- sconce(side*.12,8.6,side*Math.PI/2);
- sconce(side*.12,-12.76,side*Math.PI/2);
+ sconce(side*crossWallCenter,.12,0);
+ sconce(side*crossWallCenter,-.12,Math.PI);
+ sconce(side*.12,northWallCenter,side*Math.PI/2);
 }
-sconce(14.22,.12,0);
-sconce(14.22,-.12,Math.PI);
-sconce(-15.98,-14.85,0);
-sconce(-4.35,14.85,Math.PI);
 
 const shadows=bakeSunShadows();
 for(const m of materials.values())m.setParameter('shadowMap',shadows);
