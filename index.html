@@ -23758,7 +23758,7 @@ for(let i=0;i<96;i++){
  for(const rad of [R-.15,R+.15])quad('solid','#f1e7d2',radius(a,rad,y),radius(b,rad,y),radius(b,rad,4.85),radius(a,rad,4.85));
  if(!opening)blockers.push([p[0],p[2],q[0],q[2],.15]);
  if(opening)quad('solid','#cfbd9f',radius(a,R-.15,3),radius(b,R-.15,3),radius(b,R+.15,3),radius(a,R+.15,3));
- if(!opening){span(.04,.12,'#9a886b',.33);span(1.22,.024,'#d8cab1',.31);}
+ if(!opening){span(0,.145,'#765e49',.36);span(.145,.021,'#bda57c',.37);span(1.22,.024,'#d8cab1',.31);}
  span(4.65,.075,'#aa8d63',.36);
  const v=radius(a,2.5,0),w=radius(b,2.5,0);wall(v[0],v[2],w[0],w[2],4.85,.42,'#f8eee0',.09);
 }
@@ -23767,17 +23767,25 @@ ring(2.5,5.95,4.85,'#e5d9bd');ring(2.48,2.6,5.25,'#a99071');
 for(let i=0;i<96;i++){let a=i*TAU/96,b=(i+1)*TAU/96;const outer=t=>Math.min(17.7/Math.max(.0001,Math.abs(Math.sin(t))),15.1/Math.max(.0001,Math.abs(Math.cos(t))));
  quad('solid','#e8dfcf',radius(a,R+.14,4.45),radius(b,R+.14,4.45),radius(b,outer(b),4.45),radius(a,outer(a),4.45));}
 quad('oak','#ffffff',[-17.75,0,15.2],[17.75,0,15.2],[17.75,0,-15.2],[-17.75,0,-15.2],[0,0,4.5,0,4.5,6.3,0,6.3]);
+function skirting(ax,az,bx,bz,depth){
+ wall(ax,az,bx,bz,0,.145,'#765e49',depth+.06);
+ wall(ax,az,bx,bz,.145,.021,'#bda57c',depth+.07);
+}
 for(const s of [-1,1]){
+ skirting(s*17.5,-14.85,s*17.5,14.85,.3);
+ skirting(-17.35,s*15,17.35,s*15,.32);
  wall(s*17.5,-15,s*17.5,15,0,4.5,'#f0e7d7',.3,true);
  for(const [a,b] of [[-17.5,-12.25],[-5.35,5.35],[12.25,17.5]])wall(a,s*15,b,s*15,0,4.52,'#f1e6d5',.3,true);
  for(const x of [-8.8,8.8]){
   wall(x-3.45,s*15,x+3.45,s*15,0,.55,'#c5b59f',.32,true);wall(x-3.45,s*15,x+3.45,s*15,3.85,.65,'#efdfc6',.32);
   for(const xx of [x-3.43,x,x+3.43])box(xx,.55,s*15,.065,3.3,.10,'#5f6258');
+  box(x,3.76,s*15,6.99,.105,.43,'#a19684');
+  box(x,3.735,s*15,6.90,.025,.19,'#5f6258');
   box(x,.54,s*15,6.99,.10,.43,'#a19684');
  }
- for(const [a,b] of [[R,9],[11.2,17.5]])wall(s*a,0,s*b,0,0,4.45,'#ebdfcb',.24,true);
+ for(const [a,b] of [[R,9],[11.2,17.5]]){wall(s*a,0,s*b,0,0,4.45,'#ebdfcb',.24,true);skirting(s*a,0,s*b,0,.24);}
 }
-for(const [a,b] of [[-15,-10.9],[-8.8,-R],[R,15]])wall(0,a,0,b,0,4.5,'#eee3cf',.24,true);
+for(const [a,b] of [[-15,-10.9],[-8.8,-R],[R,15]]){wall(0,a,0,b,0,4.5,'#eee3cf',.24,true);skirting(0,a,0,b,.24);}
 box(0,0,0,.91,.10,.78,'#6f6350');box(0,.1,0,.98,.86,.84,'#bba78b');box(0,.96,0,1.06,.045,.91,'#9b8461');
 blockers.push([-.48,0,.48,0,.47]);
 function panel(id,x,y,z,w,h,angle=0,tilt=0){
@@ -23951,34 +23959,40 @@ for(let i=0;i<144;i++){let x=(rand()-.5)*58,z=(rand()>.5?1:-1)*(17+rand()*15),h=
 // Glass vitrines share one transparent draw group and a brass edge material.
 mat('glass',4,wood);
 const glass=materials.get('glass');glass.blendType=pc.BLEND_NORMAL;glass.depthWrite=false;
-const caseX=-8.15,caseZ=6.25;
-const vitrine=fixture(caseX,caseZ,Math.PI/2);
-vitrine.box(0,0,0,6.75,.78,1.54,'#695848');
-vitrine.box(0,.78,0,6.84,.065,1.62,'#bba788');
-vitrine.box(0,.845,0,6.72,1.32,1.52,'#ddede8','glass');
-for(const u of [-3.36,3.36])for(const v of [-.76,.76])vitrine.box(u,.84,v,.022,1.33,.022,'#aa9474');
-vitrine.box(0,2.165,0,6.76,.026,1.56,'#bca782');
-vitrine.box(0,.845,-.74,6.7,1.31,.025,'#34443f');
-vitrine.box(0,2.12,-.715,6.68,.025,.03,'#fce3ad');
-vitrine.block(2.65,.79);
+// Shallow wall cabinet, west of the Education doorway.
+const caseX=-14.19,caseZ=.69,casePitch=.84,front=.49;
+const vitrine=fixture(caseX,caseZ,0);
+vitrine.box(0,0,0,4.24,.74,.98,'#695848');
+vitrine.box(0,.74,0,4.32,.045,1.02,'#bba788');
+vitrine.box(0,.785,-.476,4.25,.91,.026,'#34443f');
+// Individual panes terminate inside the rails. No overlapping solid lid.
+vitrine.panel('glass',1.24,front,4.22,.90);
+panel('glass',caseX,1.69,caseZ,4.22,.98,0,Math.PI/2);
+for(const side of [-1,1]){
+ panel('glass',caseX+side*2.11,1.24,caseZ,.98,.9,side*Math.PI/2);
+ vitrine.box(side*2.11,1.676,0,.029,.031,.99,'#937d58');
+ for(const v of [-.49,.49])vitrine.box(side*2.11,.785,v,.024,.91,.024,'#aa9474');
+ vitrine.box(0,1.676,side*.49,4.22,.031,.029,'#aa9474');
+}
+vitrine.block(1.84,.52);
 const designs=['Coffee Drop Leaf Table','D&D · Spellcaster','D&D · Duelist','D&D · Dragonborn','Ergonomic Razor Handle'];
 const displays=designs.map((title,i)=>{
- const u=(i-2)*1.33;
+ const u=(i-2)*casePitch;
  const [px,pz]=vitrine.pos(u,0);
- const base=fixture(px,pz,Math.PI/2);
- base.box(0,.845,0,1.23,.065,1.23,'#37443e');
+ const base=fixture(px,pz,0);
+ base.box(0,.785,0,.79,.045,.81,'#37443e');
  label('print'+i,title,'3D PRINTING');
- base.panel('print'+i,.575,.778,1.24,.28);
- const exhibit={zone:2,x:px+.77,z:pz,y:1.26,w:1.33,h:1.8,angle:Math.PI/2,title,print:i};
+ base.panel('print'+i,.565,front+.003,.80,.185);
+ const exhibit={zone:2,x:px,z:pz+front,y:1.05,w:casePitch,h:1.32,angle:0,title,print:i};
  exhibits.push(exhibit);
  return exhibit;
 });
-const letters=fixture(10.5,10.2,Math.PI);
+const letters=fixture(16.25,14.32,Math.PI);
 letters.box(0,0,0,1.8,.91,.84,'#937c62');letters.box(0,.91,0,1.95,.07,.96,'#b49c7c');
 for(const u of [-.61,0,.61])letters.box(u,.981,0,.41,.016,.56,'#f2e9d6');
 label('letters-label','Letters of recommendation','CORRESPONDENCE');letters.panel('letters-label',.64,.426,1.55,.34);
 letters.block(.83,.44);
-exhibits.push({zone:3,x:10.5,z:10.2,y:1,w:1.9,h:1.2,angle:Math.PI,title:'Letters of recommendation',body:'Three places reserved for letters of recommendation.'});
+exhibits.push({zone:3,x:16.25,z:13.89,y:.78,w:1.95,h:1.02,angle:Math.PI,title:'Letters of recommendation',body:'Three places reserved for letters of recommendation.'});
 function workstation(zone,title,x,z,angle,appKey){
  const desk=fixture(x,z,angle);
  desk.box(0,.78,0,2.35,.11,1.10,'#927555');
@@ -24072,6 +24086,86 @@ function bakeSunShadows(){
  }
  tx.unlock();return tx;
 }
+// Each light carries its wall origin and inward direction on a small volume.
+// Integrating from the exit face keeps the effect local to each fixture.
+const beam=new pc.ShaderMaterial({
+ uniqueName:'GalleryUpDown',
+ attributes:{vertex_position:pc.SEMANTIC_POSITION,vertex_normal:pc.SEMANTIC_NORMAL,vertex_texCoord0:pc.SEMANTIC_TEXCOORD0},
+ vertexGLSL:`attribute vec3 vertex_position;
+ attribute vec3 vertex_normal;
+ attribute vec2 vertex_texCoord0;
+ uniform mat4 matrix_viewProjection;
+ uniform vec3 view_position;
+ varying vec3 localPoint;
+ varying vec3 eye;
+ vec3 local(vec3 p){
+  vec2 axis=vertex_texCoord0;
+  return vec3(dot(p.xz,vec2(axis.y,-axis.x)),p.y,dot(p.xz,axis));
+ }
+ void main(){
+  localPoint=local(vertex_position-vertex_normal);
+  eye=local(view_position-vertex_normal);
+  gl_Position=matrix_viewProjection*vec4(vertex_position,1.);
+ }`,
+ fragmentGLSL:`precision highp float;
+ varying vec3 localPoint;
+ varying vec3 eye;
+ float cone(vec3 p){
+  float height=abs(p.y)-.19;
+  float radius=.095+.39*max(height,0.);
+  vec2 delta=vec2(p.x,p.z-.115);
+  return smoothstep(-.035,.055,height)*(1.-smoothstep(.12,1.57,height))
+   *exp(-1.85*dot(delta,delta)/(radius*radius));
+ }
+ void main(){
+  vec3 ray=eye-localPoint;
+  float len=length(ray);
+  vec3 dir=ray/max(len,.001);
+  vec3 span=vec3(.84,1.78,.46);
+  vec3 edge=sign(dir)*span+vec3(0.,0.,.46);
+  vec3 distances=(edge-localPoint)/(dir+sign(dir)*.00001+vec3(.0000001));
+  float travel=min(len,min(distances.x,min(distances.y,distances.z)));
+  float scatter=0.;
+  for(int i=0;i<16;i++){
+   vec3 p=localPoint+dir*((float(i)+.5)*travel/16.);
+   scatter+=cone(p);
+  }
+  float wash=(1.-smoothstep(.001,.015,localPoint.z))*cone(localPoint);
+  float strength=.34*wash+.39*scatter*max(0.,travel)/16.;
+  gl_FragColor=vec4(vec3(1.,.76,.43)*strength,1.);
+ }`
+});
+beam.cull=pc.CULLFACE_FRONT;
+beam.blendType=pc.BLEND_ADDITIVE;
+beam.depthWrite=false;
+materials.set('sconce-volume',beam);
+mat('opal',2,graphic(16,16,g=>{g.fillStyle='#fff4cf';g.fillRect(0,0,16,16);}));
+function sconce(x,z,angle){
+ const lamp=fixture(x,z,angle);
+ lamp.box(0,2.17,.025,.16,.46,.05,'#373c39');
+ lamp.box(0,2.22,.105,.22,.36,.16,'#393b37');
+ lamp.box(0,2.235,.19,.15,.33,.013,'#ac9366');
+ for(const y of [2.19,2.58])lamp.box(0,y,.107,.215,.03,.157,'#fff4cf','opal');
+ lamp.box(0,.62,.462,1.68,3.56,.92,'#ffffff','sconce-volume');
+ const group=groups.get('sconce-volume');
+ for(let k=group.p.length/3-24;k<group.p.length/3;k++){
+  group.n[3*k]=x;group.n[3*k+1]=2.4;group.n[3*k+2]=z;
+  group.u[2*k]=Math.sin(angle);group.u[2*k+1]=Math.cos(angle);
+ }
+}
+for(const side of [-1,1]){
+ sconce(side*7.35,.12,0);
+ sconce(side*7.35,-.12,Math.PI);
+ sconce(side*13.3,-14.85,0);
+ sconce(side*13.3,14.85,Math.PI);
+ sconce(side*.12,8.6,side*Math.PI/2);
+ sconce(side*.12,-12.76,side*Math.PI/2);
+}
+sconce(14.22,.12,0);
+sconce(14.22,-.12,Math.PI);
+sconce(-15.98,-14.85,0);
+sconce(-4.35,14.85,Math.PI);
+
 const shadows=bakeSunShadows();
 for(const m of materials.values())m.setParameter('shadowMap',shadows);
 mat('desert-sky',5,await load(assets.clouds));box(0,-55,0,150,120,150,'#ffffff',0,'desert-sky');
@@ -24109,7 +24203,7 @@ async function loadPrint(url,i){
  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
  const data=await new Response(stream).arrayBuffer();
  const [count,indexCount]=new Uint32Array(data,0,2);
- const size=i===0?1.27:1.07;
+ const size=i===0 ? .78 : .71;
  const points=Float32Array.from(new Int16Array(data,8,3*count),v=>v*size/60000);
  const indices=new Uint16Array(data,8+6*count,indexCount);
  const rgb=new Uint8Array(data,8+6*count+2*indexCount);
@@ -24128,8 +24222,8 @@ async function loadPrint(url,i){
  mesh.update();
  const item=displays[i],model=new pc.Entity(item.title);
  app.root.addChild(model);
- model.setPosition(caseX,.915-bottom,item.z);
- model.setEulerAngles(0,i===3?90:15,0);
+ model.setPosition(item.x,.833-bottom,caseZ);
+ model.setEulerAngles(0,i===3?0:-65,0);
  model.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,finish,model)]});
  item.model=model;
  app.renderNextFrame=true;
@@ -24237,15 +24331,15 @@ function fitDevice(){
  const target=deviceTarget;
  const desk=target.desk,print=target.print!==undefined;
  const face=desk||print?target:exhibits.find(e=>e.talk);
- const width=desk?1.44:print?1.42:face.w;
- const height=desk ? .81 : print ? 1.43 : face.h;
+ const width=desk?1.44:print?.96:face.w;
+ const height=desk ? .81 : print ? .96 : face.h;
  const pixels=Math.min(innerWidth*.89,innerHeight*(desk ? .79 : .72)*width/height);
  // Keep portrait screens within the room by widening the lens.
  const distance=Math.min(desk||print?1.65:4.6,width*innerHeight/(2*Math.tan(65*Math.PI/360)*pixels));
  camera.camera.fov=360/Math.PI*Math.atan(width*innerHeight/(2*distance*pixels));
  const angle=face.angle;
- const offset=desk?-.21:print?-.77:0;
- const centerY=desk?1.585:print?face.model.getPosition().y+.10:face.y;
+ const offset=desk?-.21:print?-front:0;
+ const centerY=desk?1.585:print?face.model.getPosition().y+.04:face.y;
  const depth=distance+offset;
  moveTo({x:face.x+Math.sin(angle)*depth,z:face.z+Math.cos(angle)*depth,yaw:angle,pitch:0});
  camera.setPosition(x,centerY,z);
@@ -24372,7 +24466,7 @@ app.autoRender=false;app.on('update',dt=>{
  if((deviceTarget?.print!==undefined||(!deviceTarget&&wing()===zones[2]&&!reducedMotion.matches))&&!dialog.open&&!sheet.open){
   rotation+=Math.min(dt,.1);
   for(const item of displays){
-   const initial=item.print===3?90:15;
+   const initial=item.print===3?0:-65;
    item.model.setLocalEulerAngles(0,initial+rotation*15,0);
   }
   app.renderNextFrame=true;
