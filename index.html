@@ -85,6 +85,24 @@ dialog:has(#content){border-radius:3px}#close{position:absolute;right:6px;top:6p
 .grammarBuild>*{margin-top:7px}
 #grammarControls [role=status]{font-size:13px}
 @media(max-width:740px),(max-height:500px){#grammarControls{padding:5px;bottom:3px}#grammarControls button,#grammarControls input{font-size:12px;padding:7px 5px}#grammarControls input{width:112px}.grammarBuild>*{margin-top:4px}#grammarControls [role=status]{font-size:11px}}
+
+body.building footer{display:none}
+.grammarEdit{align-items:center}
+.sample{position:relative;height:var(--height);aspect-ratio:var(--ratio);display:grid;place-items:center}
+.sample>div{position:absolute;inset:0;background:var(--color);border-radius:3px}
+#grammarControls .sample input{position:absolute;width:78%;text-align:center;border-radius:3px;padding:4px;min-width:0;cursor:text}
+.sample[data-type=Article]>div{clip-path:polygon(50% 0,100% 100%,0 100%)}
+#grammarControls .sample[data-type=Article] input{bottom:5%;width:58%}
+.sample[data-type=Preposition]>div{clip-path:polygon(0 0,100% 0,100% 44%,44% 44%,44% 100%,0 100%)}
+.sample[data-type=Verbal]>div{clip-path:polygon(0 0,100% 0,100% 38%,80% 38%,80% 100%,20% 100%,20% 38%,0 38%)}
+#grammarControls .sample:is([data-type=Preposition],[data-type=Verbal]) input{top:4%;width:90%}
+.sample[data-type=Conjunction]>div{clip-path:polygon(0 34%,11% 34%,11% 0,89% 0,89% 34%,100% 34%,100% 66%,89% 66%,89% 100%,11% 100%,11% 66%,0 66%)}
+@media(pointer:coarse){body.building #grammarControls{left:auto;right:5px;transform:none;max-width:calc(100vw - 119px)}}
+@media(pointer:coarse) and (max-width:560px){body.building #grammarControls{left:50%;right:auto;transform:translateX(-50%);max-width:98vw;top:5px;bottom:auto}body.building header{display:none}}
+
+.orientation{display:grid;place-items:center;width:45px;height:45px;border-radius:6px;background:#ffffff16}
+.orientation i{width:34px;height:16px;border:1px solid #ffe3ab;border-bottom:4px solid white;border-radius:3px;position:relative;transition:transform .16s ease}
+.orientation i:after{content:"";position:absolute;top:16px;left:11px;border:5px solid transparent;border-top-color:#f5ce82}
 </style></head><body><canvas tabindex="0" aria-label="Walkable 3D résumé museum"></canvas>
 
 <footer><button id="use" hidden></button></footer>
@@ -23544,16 +23562,6 @@ for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(
   "items": [
     [
       1,
-      "First Impressions",
-      "Literature through game design",
-      "A Pride and Prejudice card game in which students translate character traits and social standing into playable interactions.",
-      "cards",
-      "#6e4536",
-      "east",
-      -3.6
-    ],
-    [
-      1,
       "Classroom tools",
       "Canvas & instructional design",
       "The portfolio lists an At-Risk Grade Tracker, Missing Assignment Reminders and a Sign Out Log. These projects address routine classroom work and help teachers see where follow-up is needed.",
@@ -23643,23 +23651,32 @@ const grammarExamples = [
  ]}
 ];
 
-function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,leaveDevice}){
- const cx=8.15,cz=-9.4,base=.93,unit=.0032,W=1080,H=448;
- const table=fixture(cx,cz,0);
- const exhibit={grammar:true,title:'Grammar Blocks',zone:1,x:cx,y:1.42,z:cz+.18,w:3.66,h:2.38,angle:0};
+
+function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,wallHeading}){
+ // Local X runs south along the east wall, depth runs west into the gallery.
+ const cx=15.12,cz=-3.6,base=.884,unit=.00304,W=1080,D=560,H=540,thick=82;
+ const table=fixture(cx,cz,-Math.PI/2);
+ const exhibit={grammar:true,title:'Grammar Blocks',zone:1,x:cx,y:base,z:cz};
  exhibits.push(exhibit);
- table.box(0,.82,0,3.7,.11,1.05,'#a27d56');
- for(const u of [-1.58,1.58])table.box(u,0,0,.13,.82,.87,'#604b37');
- table.box(0,.51,.442,3.57,.31,.12,'#30443c');
- table.box(0,base,-.155,3.57,H*unit,.09,'#25483f');
- table.box(0,base+H*unit,-.155,3.57,.32,.1,'#725835');
- table.block(1.45,.54);
- const board=graphic(W*2,H*2,()=>{}),header=graphic(2160,192,()=>{});
- const surface=graphic(W*2,H*2,()=>{});
- const boardTexture=mat('grammarBoard',2,board),headerTexture=mat('grammarTitle',2,header);
- const faces=mat('grammarFaces',2,surface);
- table.panel('grammarBoard',base+H*unit/2,-.105,W*unit,H*unit);
- table.panel('grammarTitle',base+H*unit+.16,-.10,3.55,.315);
+ wallHeading('Grammar Blocks',17.33,3.03,cz,3.95,.58,-Math.PI/2);
+ table.box(0,.779,0,3.515,.104,1.79,'#a47d54');
+ for(const u of [-1.50,1.50])table.box(u,0,0,.125,.779,1.56,'#604b37');
+ table.box(0,.483,.83,3.39,.296,.12,'#30443c');
+ for(const v of [-.62,0,.62])fixture(cx-v,cz,-Math.PI/2).block(1.49,.28);
+ const world=(x,y,z)=>[cx-z*unit,base+y*unit,cz+(x-W/2)*unit];
+ const board=graphic(2160,1120,g=>{
+  g.fillStyle='#24483f';g.fillRect(0,0,2160,1120);
+  g.strokeStyle='#bca671';g.lineWidth=4;g.strokeRect(9,9,2142,1102);
+  g.fillStyle='#90b5a8';
+  for(let x=60;x<W;x+=48)for(let z=-240;z<=240;z+=48){
+   g.beginPath();g.arc(x*2,560+z*2,4,0,Math.PI*2);g.fill();
+  }
+ });
+ mat('grammarBoard',2,board);
+ quad('grammarBoard','#ffffff',world(0,0,D/2),world(W,0,D/2),world(W,0,-D/2),world(0,0,-D/2));
+ const header=graphic(2160,192,()=>{}),headerTexture=mat('grammarTitle',2,header);
+ table.panel('grammarTitle',2.49,-2.205,3.9,.345);
+ const surface=graphic(2048,2048,()=>{}),faces=mat('grammarFaces',2,surface);
  const names=['Example 1','Example 2','Example 3','Create your own'];
  const strip=graphic(2048,150,g=>{
   g.fillStyle='#30443c';g.fillRect(0,0,2048,150);
@@ -23669,7 +23686,7 @@ function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,material
   });
  });
  mat('grammarButtons',2,strip);
- table.panel('grammarButtons',.665,.508,3.45,.25);
+ table.panel('grammarButtons',.631,.896,3.278,.238);
  // Each rectangle describes solid space, so the L and T cutouts stay usable.
  const shapes={
   Noun:['#0b5394',203,110],Verb:['#cc0000',262,49],
@@ -23683,102 +23700,6 @@ function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,material
   const [color,w,h,rects]=shapes[kind];
   return {color,w,h,rects:rects||[[0,0,w,h]]};
  }
- const controls=document.createElement('section');
- controls.id='grammarControls';controls.hidden=true;
- controls.innerHTML=`<div class="grammarModes"></div><div class="grammarBuild" hidden>
- <div class="grammarTypes"></div>
- <div class="grammarEdit"><input aria-label="Word for block" maxlength="22" placeholder="Type a word" autocomplete="off">
- <button data-action="rename">Rename</button><button data-action="remove">Remove</button>
- <button data-action="undo">Undo</button><button data-action="cancel">Cancel</button></div>
- <div role="status"></div></div>`;
- document.body.append(controls);
- const find=s=>controls.querySelector(s),input=find('input'),status=find('[role=status]');
- const modes=find('.grammarModes'),types=find('.grammarTypes');
- let mode=0,custom=[],nextId=1,kind=null,selected=null,active=false,targets=[];
- const history=[];
- function button(parent,label,fn){
-  const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b;
- }
- names.forEach((label,i)=>button(modes,label,()=>choose(i)));
- button(modes,'Step back',leaveDevice);
- for(const type of Object.keys(shapes)){
-  const b=button(types,type,()=>{
-   selected=null;kind=type;input.value='';render();input.focus();
-  });
-  b.style.setProperty('--chip',shape(type).color);
-  if(type==='Verbal')b.title='Infinitive or gerund';
- }
- function reset(){selected=null;kind=null;input.value='';}
- function choose(i){
-  reset();mode=i;find('.grammarBuild').hidden=mode!==3;
-  render();if(active)fit();
- }
- function checkpoint(){
-  history.push(custom.map(b=>({...b})));if(history.length>60)history.shift();
- }
- function family(id){
-  const ids=new Set([id]);
-  for(let i=0;i<custom.length;i++)for(const b of custom)if(ids.has(b.parent))ids.add(b.id);
-  return ids;
- }
- function overlaps(a,b){
-  return shape(a.kind).rects.some(([x,y,w,h])=>shape(b.kind).rects.some(([u,v,r,s])=>
-   a.x+x<b.x+u+r&&b.x+u<a.x+x+w&&a.y+y<b.y+v+s&&b.y+v<a.y+y+h));
- }
- // A joint holds the child and all descendants. Reject the entire move on collision.
- function options(){
-  if(!kind)return [];
-  const moving=selected?family(selected.id):new Set();
-  const rest=custom.filter(b=>!moving.has(b.id));
-  const anchor=selected||{id:nextId,kind,x:0,y:0};
-  const branch=selected?custom.filter(b=>moving.has(b.id)):[anchor];
-  const slots=[];
-  function add(x,y,parent){
-   const dx=x-anchor.x,dy=y-anchor.y;
-   const blocks=branch.map(b=>({...b,x:b.x+dx,y:b.y+dy}));
-   if(blocks.some(b=>b.x<0||b.y<0||b.x+shape(b.kind).w>W||b.y+shape(b.kind).h>H||rest.some(t=>overlaps(t,b))))return;
-   slots.push({x,y,parent,blocks});
-  }
-  const foot=kind==='Preposition'?28:shape(kind).w/2;
-  for(let x=60;x<W;x+=48)add(Math.round(x-foot),0,null);
-  // Snap adjacent words together even if their widths differ from the grid spacing.
-  for(const b of rest)if(b.y===0){
-   for(const x of [b.x-shape(kind).w,b.x+shape(b.kind).w]){
-    add(x,0,null);
-    if(slots.at(-1)?.x===x)for(let i=slots.length-2;i>=0;i--)
-     if(Math.abs(slots[i].x-x)<30)slots.splice(i,1);
-   }
-  }
-  for(const b of rest){
-   const {w,h}=shape(b.kind);
-   // A preposition can hook over the upper left corner of a noun.
-   if(kind==='Preposition'&&b.kind==='Noun')add(b.x-56,b.y+h-72,b.id);
-   const offsets=b.kind==='Verb'&&kind==='Noun'?[foot,w-foot]:
-     b.kind==='Noun'&&kind==='Adjective'?[foot,w/2,w-foot]:b.kind==='Article'?[w/2]:w>=190?[w*.25,w*.5,w*.75]:[w/2];
-   for(const offset of offsets)add(Math.round(b.x+offset-foot),b.y+h,b.id);
-  }
-  return slots.map(t=>({...t,px:t.x+foot,py:t.y+14}));
- }
- function place(t){
-  const word=input.value.trim();
-  if(!word){status.textContent='Type a word before placing the block.';input.focus();return;}
-  checkpoint();
-  const root=selected?selected.id:nextId++;
-  const moved=new Set(t.blocks.map(b=>b.id));
-  custom=custom.filter(b=>!moved.has(b.id)).concat(t.blocks.map(b=>b.id===root?{...b,word,parent:t.parent}:b));
-  reset();render();
- }
- find('[data-action=cancel]').onclick=()=>{reset();render();};
- find('[data-action=undo]').onclick=()=>{if(history.length)custom=history.pop();reset();render();};
- find('[data-action=rename]').onclick=()=>{
-  if(!selected||!input.value.trim())return;
-  checkpoint();selected.word=input.value.trim();reset();render();
- };
- find('[data-action=remove]').onclick=()=>{
-  if(!selected)return;
-  checkpoint();const ids=family(selected.id);custom=custom.filter(b=>!ids.has(b.id));reset();render();
- };
- input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur();}};
  const meshes=new Map();
  function rebuild(id,material){
   const group=groups.get(id);groups.delete(id);
@@ -23796,119 +23717,242 @@ function createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,material
    part.enabled=true;
   }
  }
- function context(canvas){
-  const g=canvas.getContext('2d');g.setTransform(2,0,0,-2,0,canvas.height);
-  g.clearRect(0,0,canvas.width/2,canvas.height/2);return g;
+ let lastAngle=0;
+ const controls=document.createElement('section');
+ controls.hidden=true;controls.id='grammarControls';
+ controls.innerHTML=`<div class="grammarModes"></div><div class="grammarBuild" hidden>
+ <div class="grammarTypes"></div>
+ <div class="grammarEdit" hidden>
+ <div class="sample"><div></div><input maxlength="22" placeholder="Word" aria-label="Word for block" autocomplete="off"></div>
+ <div class="orientation" aria-label="Block orientation from above"><i></i></div><button data-action="ready">Place</button><button data-action="rotate">↻ Turn 90°</button>
+ <button data-action="rename">Rename</button><button data-action="remove">Remove</button>
+ <button data-action="cancel">Cancel</button></div>
+ <div role="status"></div></div>`;
+ document.body.append(controls);
+ const find=q=>controls.querySelector(q),input=find('input'),status=find('[role=status]');
+ const action=a=>find('[data-action='+a+']'),modes=find('.grammarModes'),types=find('.grammarTypes');
+ const key='rotunda.grammar.v2';
+ let mode=0,custom=[],nextId=1,selected=null,kind=null,turn=0,ready=false,targets=[],shown=[];
+ const history=[];
+ try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data&&[0,1,2,3].includes(data.mode)&&Array.isArray(data.custom)&&data.custom.length<=64&&
+   data.custom.every(b=>Object.hasOwn(shapes,b.kind)&&typeof b.word==='string'&&[b.id,b.x,b.y,b.z,b.r].every(Number.isFinite))){
+   mode=data.mode;custom=data.custom;nextId=1+Math.max(0,...custom.map(b=>b.id));
+  }
+ }catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify({mode,custom}));}catch{}}
+ function reset(){kind=selected=null;turn=0;ready=false;input.value='';input.blur();}
+ function choose(i){reset();mode=i;save();render();}
+ function button(el,label,onClick){
+  const b=document.createElement('button');b.textContent=label;b.onclick=onClick;el.append(b);return b;
  }
- function drawBlock(g,b){
-  const {color,w,h,rects}=shape(b.kind);
-  const article=b.kind==='Article';
-  const point=([x,y],z)=>[cx+(b.x+x-W/2)*unit,base+(b.y+y)*unit,cz+z];
-  g.save();g.translate(b.x,b.y);
+ names.forEach((label,i)=>button(modes,label,()=>choose(i)));
+ button(modes,'Done',close);
+ for(const k of Object.keys(shapes)){
+  const b=button(types,k,()=>{reset();kind=k;render();input.focus();});
+  b.style.setProperty('--chip',shape(k).color);
+ }
+ const undo=button(types,'Undo',()=>{if(history.length)custom=history.pop();reset();save();render();});
+ function checkpoint(){history.push(custom.map(b=>({...b})));if(history.length>60)history.shift();}
+ function family(id){
+  const ids=new Set([id]);
+  for(let i=0;i<custom.length;i++)for(const b of custom)if(ids.has(b.parent))ids.add(b.id);
+  return ids;
+ }
+ const axes=[[1,0],[0,1],[-1,0],[0,-1]];
+ function rotate(x,z,r){const [c,s]=axes[r];return [x*c-z*s,x*s+z*c];}
+ function point(b,u,v,d){
+  const [x,z]=rotate(u-shape(b.kind).w/2,d,b.r);
+  return [b.x+x,b.y+v,b.z+z];
+ }
+ function solids(b){
+  return shape(b.kind).rects.map(([u,v,w,h])=>{
+   const a=point(b,u,v,-thick/2),c=point(b,u+w,v+h,thick/2);
+   return [...a.map((n,i)=>Math.min(n,c[i])),...a.map((n,i)=>Math.max(n,c[i]))];
+  });
+ }
+ const overlap=(a,b)=>[0,1,2].every(i=>a[i]<b[i+3]-.01&&b[i]<a[i+3]-.01);
+ function options(){
+  if(!kind||!ready||(!selected&&custom.length>=64))return [];
+  const moving=selected?family(selected.id):new Set(),rest=custom.filter(b=>!moving.has(b.id));
+  const anchor=selected||{id:nextId,kind,x:0,y:0,z:0,r:0};
+  const branch=selected?custom.filter(b=>moving.has(b.id)):[anchor];
+  const fixed=rest.flatMap(solids),slots=[],r=(anchor.r+turn)%4;
+  const foot=kind==='Preposition'?28:shape(kind).w/2;
+  function add(px,y,pz,parent,offset=foot,lift=0){
+   const [dx,dz]=rotate(shape(kind).w/2-offset,0,r);
+   const blocks=branch.map(b=>{
+    const [x,z]=rotate(b.x-anchor.x,b.z-anchor.z,turn);
+    return {...b,x:px+dx+x,y:y-lift+b.y-anchor.y,z:pz+dz+z,r:(b.r+turn)%4};
+   });
+   if(blocks.flatMap(solids).some(a=>a[0]<0||a[1]<0||a[2]<-D/2||a[3]>W||a[4]>H||a[5]>D/2||fixed.some(b=>overlap(a,b))))return;
+   slots.push({px,y,pz,parent,blocks});
+  }
+  for(let x=60;x<W;x+=96)for(let z=-192;z<=192;z+=96)add(x,0,z,null);
+  for(const b of rest){
+   const {w,h}=shape(b.kind);
+   for(const u of w>=190?[w*.22,w/2,w*.78]:[w/2]){
+    const [x,y,z]=point(b,u,h,0);add(x,y,z,b.id);
+   }
+   if(kind==='Preposition'&&b.kind==='Noun'&&b.r===r){
+    const [x,y,z]=point(b,0,h,0);add(x,y,z,b.id,56,72);
+   }
+   // Flush end-to-end joints retain the exact widths of neighboring words.
+   if(!b.y&&b.r%2===r%2)for(const side of [-1,1]){
+    const [x,y,z]=point(b,w/2+side*(w+shape(kind).w)/2,0);
+    add(x,y,z,null,shape(kind).w/2);
+   }
+  }
+  return slots;
+ }
+ function place(t){
+  const root=selected?selected.id:nextId++,word=input.value.trim();
+  if(!word)return;
+  checkpoint();
+  const ids=new Set(t.blocks.map(b=>b.id));
+  custom=custom.filter(b=>!ids.has(b.id)).concat(t.blocks.map(b=>b.id===root?{...b,word,parent:t.parent}:b));
+  reset();save();render();
+ }
+ action('ready').onclick=()=>{
+  if(!input.value.trim()){input.focus();return;}
+  input.blur();ready=true;render();
+ };
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();action('ready').click();}};
+ input.oninput=()=>{if(ready){ready=false;render();}action('ready').disabled=!input.value.trim();};
+ action('cancel').onclick=()=>{reset();render();};
+ action('remove').onclick=()=>{
+  checkpoint();const ids=family(selected.id);custom=custom.filter(b=>!ids.has(b.id));reset();save();render();
+ };
+ action('rename').onclick=()=>{
+  if(!input.value.trim())return;
+  checkpoint();selected.word=input.value.trim();reset();save();render();
+ };
+ action('rotate').onclick=()=>{turn=(turn+1)%4;render();};
+ function drawBlock(g,b,i){
+  const {color,w,h,rects}=shape(b.kind),article=b.kind==='Article';
+  const ox=(i%8)*256+8,oy=Math.floor(i/8)*256+8,scale=240/Math.max(w,h);
+  g.save();g.translate(ox,oy);g.scale(scale,scale);
   for(const [x,y,r,s] of rects){
-   const poly=article?[[1,1],[w-1,1],[w/2,h-1],[w/2,h-1]]:
-    [[x,y],[x+r,y],[x+r,y+s],[x,y+s]];
-   const front=poly.map(v=>point(v,.18)),back=poly.map(v=>point(v,-.085));
-   const uv=poly.flatMap(([u,v])=>[(b.x+u)/W,(b.y+v)/H]);
-   quad('wordFaces','#ffffff',...front,uv);
-   quad('wordEdges',color,...back);
-   for(let i=0;i<4;i++){
-    const j=(i+1)%4;
-    if(article&&i===2)continue;
-    quad('wordEdges',color,back[i],back[j],front[j],front[i]);
+   const poly=article?[[0,0],[w,0],[w/2,h],[w/2,h]]:[[x,y],[x+r,y],[x+r,y+s],[x,y+s]];
+   const face=d=>poly.map(([u,v])=>world(...point(b,u,v,d)));
+   const front=face(thick/2),back=face(-thick/2);
+   const uv=flip=>poly.flatMap(([u,v])=>[(ox+(flip?2*x+r-u:u)*scale)/2048,(oy+v*scale)/2048]);
+   quad('wordFaces','#ffffff',...front,uv(false));
+   quad('wordFaces','#ffffff',...back,uv(true));
+   for(let j=0;j<4;j++){
+    const k=(j+1)%4;if(article&&j===2)continue;
+    quad('wordEdges',selected===b?'#f4cc79':color,back[j],back[k],front[k],front[j]);
    }
    g.fillStyle=color;g.fillRect(x,y,r,s);
    g.beginPath();poly.forEach(([a,d])=>g.lineTo(a,d));g.closePath();
-   g.lineWidth=3;g.strokeStyle=selected===b?'#fff6bc':'#14242166';g.stroke();
+   g.lineWidth=4;g.strokeStyle=selected===b?'#ffdc84':'#14242160';g.stroke();
   }
   const labelY=article?21:rects.length===2?h-28:h/2;
-  const labelW=article?64:Math.min(w*.81,154);
+  const labelW=article?64:Math.min(w*.8,154);
   g.translate(w/2,labelY);g.scale(1,-1);
-  g.fillStyle='#f7f6f1';g.beginPath();g.roundRect(-labelW/2,-16,labelW,32,6);g.fill();
-  g.fillStyle='#172320';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#fffaf2';g.beginPath();g.roundRect(-labelW/2,-16,labelW,32,5);g.fill();
+  g.fillStyle='#172320';g.font='bold 23px Arial';g.textAlign='center';g.textBaseline='middle';
   g.fillText(b.word,0,1,labelW-6);g.restore();
  }
- function render(){
-  const building=mode===3;
-  const blocks=building?custom:grammarExamples[mode].blocks.map(([kind,word,x,y])=>({kind,word,x,y}));
-  const g=context(surface),bg=context(board),title=header.getContext('2d');
-  title.fillStyle='#193a33';title.fillRect(0,0,2160,192);
-  title.textAlign='center';title.fillStyle='#f3d191';title.font='bold 73px Georgia';
-  title.fillText('Grammar Blocks',1080,78);
-  title.fillStyle='#fff9ea';title.font='49px Arial';
-  title.fillText(building?'Create your own':grammarExamples[mode].sentence,1080,151);
-  bg.fillStyle='#24483f';bg.fillRect(0,0,W,H);
-  if(building){
-   bg.fillStyle='#b4d1bf55';
-   for(let x=12;x<W;x+=48)for(let y=14;y<H;y+=48){
-    bg.beginPath();bg.arc(x,y,2.4,0,Math.PI*2);bg.fill();
-   }
-  }
-  for(const b of blocks)drawBlock(g,b);
-  targets=options();
-  for(const t of targets){
-   const mark=(dx,dy)=>[cx+(t.px+dx-W/2)*unit,base+(t.py+dy)*unit,cz+.184];
+ // Elevated connection points face the viewer even above eye level.
+ function drawTargets(){
+  const pos=camera.getPosition();
+  lastAngle=Math.atan2(pos.z-cz,cx-pos.x);
+  for(const {px,y,pz} of targets){
+   const [x,,z]=world(px,y,pz);
+   const angle=Math.atan2(pos.z-z,x-pos.x),c=Math.cos(angle),s=Math.sin(angle);
+   const pt=(u,v,h)=>y?world(px+u*c+(h-3)*s,y+23+v,pz-u*s+(h-3)*c):world(px+u,h,pz+v);
+   const radius=y?16:19;
    for(let i=0;i<16;i++){
-    const p=a=>mark(13*Math.cos(a*Math.PI/8),13*Math.sin(a*Math.PI/8));
-    quad('joints','#ffda85',mark(0,0),p(i),p(i+1),p(i+1));
+    const p=a=>pt(radius*Math.cos(a*Math.PI/8),radius*Math.sin(a*Math.PI/8),3);
+    quad('joints','#ffd36e',pt(0,0,3),p(i),p(i+1),p(i+1));
    }
-   for(const [r,s] of [[7,1.6],[1.6,7]]){
-    const pt=(x,y)=>{const v=mark(x,y);v[2]+=.002;return v;};
-    quad('joints','#203d36',pt(-r,-s),pt(r,-s),pt(r,s),pt(-r,s));
-   }
+   for(const [r,t] of [[10,2.5],[2.5,10]])quad('joints','#163b30',pt(-r,-t,4),pt(r,-t,4),pt(r,t,4),pt(-r,t,4));
   }
   rebuild('joints','flat');
-  rebuild('wordFaces','grammarFaces');rebuild('wordEdges','solid');
-  boardTexture.upload();headerTexture.upload();faces.upload();
+ }
+ function render(){
+  shown=mode===3?custom:grammarExamples[mode].blocks.map(([kind,word,x,y])=>({kind,word,x:x+shape(kind).w/2,y,z:0,r:0}));
+  const g=surface.getContext('2d');g.setTransform(1,0,0,-1,0,2048);g.clearRect(0,0,2048,2048);
+  shown.forEach((b,i)=>drawBlock(g,b,i));
+  rebuild('wordFaces','grammarFaces');rebuild('wordEdges','solid');faces.upload();
+  const title=header.getContext('2d');
+  title.fillStyle='#193a33';title.fillRect(0,0,2160,192);title.textAlign='center';
+  title.fillStyle='#fff6d9';title.font='70px Georgia';
+  title.fillText(mode===3?'Create your own':grammarExamples[mode].sentence,1080,118,2090);
+  headerTexture.upload();
+  targets=options();
+  drawTargets();
   Array.from(modes.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
-  Array.from(types.children).forEach(b=>b.setAttribute('aria-pressed',b.textContent===kind));
-  for(const action of ['remove','rename'])find('[data-action='+action+']').hidden=!selected;
-  find('[data-action=remove]').textContent=selected&&family(selected.id).size>1?'Remove stack':'Remove';
-  find('[data-action=undo]').disabled=!history.length;
-  find('[data-action=cancel]').hidden=!kind;
-  status.textContent=!kind?'Choose a block type or select a placed word to move it.':
-   !targets.length?'No space here. Move another block or choose a smaller type.':
-   selected?'Tap a gold point to move the block and anything stacked on it.':'Type a word, then tap a gold point to place it.';
+  find('.grammarBuild').hidden=mode!==3;types.hidden=!!kind;find('.grammarEdit').hidden=!kind;
+  undo.disabled=!history.length;
+  action('remove').hidden=action('rename').hidden=!selected;
+  action('remove').textContent=selected&&family(selected.id).size>1?'Remove stack':'Remove';
+  action('ready').hidden=ready;action('ready').disabled=!input.value.trim();
+  action('rotate').hidden=!ready;
+  find('.orientation').hidden=!ready;
+  if(kind){
+   const {color,w,h}=shape(kind),sample=find('.sample');
+   sample.dataset.type=kind;
+   sample.style.cssText='--color:'+color+';--ratio:'+w/h+';--height:'+Math.min(82,142*h/w)+'px';
+   const r=((selected?.r||0)+turn)%4;
+   find('.orientation i').style.transform='rotate('+r*90+'deg)';
+   find('.orientation i').style.backgroundColor=color;
+   status.textContent=!ready?'Write the word on the '+kind.toLowerCase()+' block, then choose Place.':
+    !targets.length?'No room in this direction. Turn the block or cancel.':
+    ['Front','Left side','Back','Right side'][r]+' facing · Tap a gold + to '+(selected?'move':'place')+' the block.';
+  }else status.textContent='Choose a block type or tap a placed word to move it.';
   app.renderNextFrame=true;
  }
- function fit(){
-  const available=Math.max(120,innerHeight-controls.offsetHeight-22);
-  const px=Math.min(innerWidth*.94/3.7,available/1.95);
-  const distance=2.35;
-  camera.camera.fov=360/Math.PI*Math.atan(innerHeight/(2*distance*px));
-  camera.setEulerAngles(0,0,0);
-  camera.setPosition(cx,base+H*unit+.32+(available-1.95*px)/2/px-innerHeight/2/px,cz+.18+distance);
-  app.renderNextFrame=true;
- }
- function tap(event){
-  if(mode!==3)return;
-  const o=camera.getPosition();
-  const ray=camera.camera.screenToWorld(event.clientX,event.clientY,1).sub(o);
-  function local(depth){
-   const t=(cz+depth-o.z)/ray.z;
-   return [(o.x+ray.x*t-cx)/unit+W/2,(o.y+ray.y*t-base)/unit];
+ // Intersect rays in table coordinates so a visitor can pick from any side.
+ function pick(o,v,px,py){
+  const origin=[(o.z-cz)/unit+W/2,(o.y-base)/unit,(cx-o.x)/unit];
+  const dir=[v.z/unit,v.y/unit,-v.x/unit];
+  function ray(box){
+   let lo=0,hi=Infinity;
+   for(let i=0;i<3;i++){
+    if(Math.abs(dir[i])<1e-7){if(origin[i]<box[i]||origin[i]>box[i+3])return Infinity;continue;}
+    const a=(box[i]-origin[i])/dir[i],b=(box[i+3]-origin[i])/dir[i];
+    lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+   }
+   return lo<=hi?lo:Infinity;
   }
-  const [x,y]=local(.18),[gx,gy]=local(.184);
-  const hit=custom.find(b=>{
-   const u=x-b.x,v=y-b.y;
-   const {w,h,rects}=shape(b.kind);
-   if(b.kind==='Article')return v>=0&&v<=h&&Math.abs(u-w/2)<=w/2*(1-v/h);
-   return rects.some(([a,d,r,s])=>u>=a&&u<=a+r&&v>=d&&v<=d+s);
-  });
-  const nearest=targets.map(t=>({t,d:Math.hypot(t.px-gx,t.py-gy)})).sort((a,b)=>a.d-b.d)[0];
-  if(nearest&&nearest.d<=18){place(nearest.t);fit();return;}
-  if(hit){
-   selected=hit;kind=hit.kind;input.value=hit.word;render();fit();return;
+  let dist=ray([-38,-290,-294,W+38,0,294]),block=null;
+  for(const b of shown)for(const box of solids(b)){
+   const t=ray(box);if(t<dist){dist=t;block=b;}
   }
-  if(nearest&&nearest.d<=33){place(nearest.t);fit();}
+  if(targets.length){
+   let best=null,d=17;
+   for(const t of targets){
+    const pos=new pc.Vec3(...world(t.px,t.y+(t.y?23:4),t.pz)),delta=pos.clone().sub(o);
+    if(delta.dot(v)<=0||delta.length()>dist+.10)continue;
+    const p=camera.camera.worldToScreen(pos),r=Math.hypot(p.x-px,p.y-py);
+    if(r<d){best=t;d=r;}
+   }
+   if(best)return {dist:Math.min(dist,5),slot:best};
+  }
+  const t=(cx-.896-o.x)/v.x,x=o.z+v.z*t-cz,y=o.y+v.y*t;
+  if(t>0&&t<=dist+.02&&Math.abs(x)<1.639&&y>.512&&y<.75)
+   return {dist:t,mode:Math.floor((x+1.639)/3.278*4)};
+  if(Number.isFinite(dist))return {dist,block};
  }
- const observer=new ResizeObserver(()=>{if(active)fit();});
- observer.observe(controls);
+ function close(){
+  if(controls.hidden)return;
+  controls.hidden=true;document.body.classList.remove('building');reset();render();
+ }
+ function open(e){
+  controls.hidden=false;document.body.classList.add('building');
+  if(e.mode!==undefined)return choose(e.mode);
+  if(e.slot)return place(e.slot);
+  if(mode===3&&e.block){
+   reset();selected=e.block;kind=selected.kind;input.value=selected.word;ready=true;render();
+  }
+ }
  render();
- return {exhibit,fit,tap,
-  open(index){app.root.findByName('grammarButtons').enabled=false;active=true;controls.hidden=false;choose(index??mode);},
-  close(){app.root.findByName('grammarButtons').enabled=true;active=false;controls.hidden=true;choose(0);}
- };
+ return {pick,open,close,get active(){return !controls.hidden;},
+  walk(x,z){if(Math.hypot(x-cx,z-cz)>6||z>=0)close();
+   else if(targets.length&&Math.abs(Math.atan2(z-cz,cx-x)-lastAngle)>.15)drawTargets();}};
 }
 </script><script>// Static geometry is grouped by surface. All coordinates are in museum metres.
 async function buildMuseum(app, assets) {
@@ -24469,7 +24513,7 @@ for(const side of [-1,1]){
  sconce(side*.12,northWallCenter,side*Math.PI/2);
 }
 
-const grammar=createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,leaveDevice});
+const grammar=createGrammarTable({app,camera,fixture,mat,graphic,quad,groups,materials,exhibits,wallHeading});
 const shadows=bakeSunShadows();
 for(const m of materials.values())m.setParameter('shadowMap',shadows);
 mat('desert-sky',5,await load(assets.clouds));box(0,-55,0,150,120,150,'#ffffff',0,'desert-sky');
@@ -24582,9 +24626,11 @@ reader.onclick=e=>{if(e.target===reader)reader.close();};
 reader.onclose=()=>{animation?.cancel();animation=null;leaf.hidden=true;turning=false;};
 reader.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();flip(e.key==='ArrowLeft'?-1:1);}};
 function details(e){
+ if(!e.grammar)grammar.close();
  if(e.remote||e.talk){useDevice(e);return;}
  if(e.print!==undefined){useDevice(e);return;}
- if(e.grammar||e.desk){useDevice(e);return;}
+ if(e.grammar){grammar.open(e);return;}
+ if(e.desk){useDevice(e);return;}
  if(e.book){openBook();return;}
  if(e.video){screening(e);return;}
  if(e.resume){cv();return;}
@@ -24602,19 +24648,15 @@ function proximity(){let best=null,min=Infinity;const room=wing();
  if(d<reach&&facing>.52&&d<min){best=e;min=d;}}
  active=best;use.hidden=!best;use.textContent=best?(best.resume?best.title:best.book?'Open Student Testimony':best.desk?'Sit down':best.remote||best.talk?'Use clicker':'Inspect · '+best.title):'';}
 function gaze(){const r=canvas.getBoundingClientRect();return hit(r.left+r.width/2,r.top+r.height/2);}
-function setView(){moveTo({x,z,yaw,pitch});proximity();highlight(gaze()?.row??-1);}
+function setView(){moveTo({x,z,yaw,pitch});grammar.walk(x,z);proximity();highlight(gaze()?.row??-1);}
 function hit(px,py){const r=canvas.getBoundingClientRect(),p=camera.camera.screenToWorld(px-r.left,py-r.top,1);
  const o=camera.getPosition(),v=p.sub(o).normalize();let best=null,min=Infinity;
  for(const e of objects){if((e.resume?'Rotunda':zones[e.zone])!==wing())continue;
  let dist,u,h;
  if(e.grammar){
-  const t=(e.z+.328-o.z)/v.z,xx=o.x+v.x*t-e.x,yy=o.y+v.y*t;
-  if(t>0&&Math.abs(xx)<1.725&&yy>=.54&&yy<=.79){
-   if(t<min){min=t;best={exhibit:{...e,mode:Math.floor((xx+1.725)/3.45*4)},row:-1};}
-   continue;
-  }
-  dist=(e.z-o.z)/v.z;
-  if(Math.abs(o.x+v.x*dist-e.x)>1.85||Math.abs(o.y+v.y*dist-e.y)>1.28)continue;
+  const pick=grammar.pick(o,v,px,py);
+  if(pick&&pick.dist<min){best={exhibit:{...e,...pick},row:-1};min=pick.dist;}
+  continue;
  }else if(e.desk){
   const boxes=[[e.x-1.21,.65,e.z-.58,e.x+1.21,2.06,e.z+.58],[e.seatX-.36,0,e.seatZ-.38,e.seatX+.36,1.14,e.seatZ+.38]];
   dist=Infinity;
@@ -24640,7 +24682,6 @@ async function displaySlide(index){
 }
 // The camera and the live desktop share the same projected monitor bounds.
 function fitDevice(){
- if(deviceTarget?.grammar)return grammar.fit();
  if(!deviceTarget)return;
  const target=deviceTarget;
  const desk=target.desk,print=target.print!==undefined;
@@ -24666,7 +24707,6 @@ function useDevice(target){
  keys.clear();resetStick();drag=null;
  deviceView={x,z,yaw,pitch};deviceTarget=target;
  document.body.classList.add('using-device');
- if(target.grammar)return grammar.open(target.mode);
  fitDevice();
  if(target.desk){
   desktop.hidden=false;
@@ -24687,7 +24727,6 @@ function useDevice(target){
 }
 function leaveDevice(){
  if(!deviceView)return;
- if(deviceTarget.grammar)grammar.close();
  if(deviceTarget.desk)appHome();
  desktop.hidden=deck.hidden=true;
  document.body.classList.remove('using-device');
@@ -24712,7 +24751,7 @@ $('#app-home').onclick=appHome;
 document.querySelectorAll('.return-device').forEach(b=>b.onclick=leaveDevice);
 window.addEventListener('resize',fitDevice);
 const player=$('#player'),back=$('#leave');
-$('#close').onclick=()=>dialog.close();function inspectActive(){const target=gaze();if(target?.row>=0)selectRole(target.row);else if(active)details(active);}
+$('#close').onclick=()=>dialog.close();function inspectActive(){const target=gaze();if(target?.exhibit.grammar)details(target.exhibit);else if(target?.row>=0)selectRole(target.row);else if(active)details(active);}
 use.onclick=inspectActive;
 let returnView=null,screenExhibit=null;
 function fitScreen(){
@@ -24742,7 +24781,6 @@ $('#switch-film').hidden=!/^https?:$/.test(location.protocol)||!museumContent.yo
 function leaveScreen(){if(!returnView)return;player.replaceChildren();document.body.classList.remove('screening');const saved=returnView;screenExhibit=returnView=null;moveTo(saved);proximity();canvas.focus();}
 back.onclick=leaveScreen;window.addEventListener('resize',fitScreen);
 canvas.onpointerdown=e=>{if(deviceTarget){
- if(deviceTarget.grammar)return grammar.tap(e);
  if(deviceTarget.desk)leaveDevice();
  else if(deviceTarget.talk||deviceTarget.remote)displaySlide(slideIndex+1);
  else leaveDevice();
@@ -24752,7 +24790,10 @@ if(screenExhibit||drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e
 canvas.onpointerleave=()=>highlight(gaze()?.row??-1);
 canvas.onpointermove=e=>{if(deviceTarget)return;if(!drag){const row=hit(e.clientX,e.clientY)?.row??-1;highlight(row>=0?row:gaze()?.row??-1);return;}if(e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;if(drag.moved){yaw-=(e.clientX-drag.x)*.004;pitch=Math.min(1.3,Math.max(-1.25,pitch-(e.clientY-drag.y)*.0035));setView();}drag.x=e.clientX;drag.y=e.clientY;};
 canvas.onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){const obj=hit(e.clientX,e.clientY);if(obj?.row>=0)selectRole(obj.row);else if(obj&&obj.exhibit.type!=='timeline')details(obj.exhibit);}drag=null;};canvas.onpointercancel=()=>drag=null;
-window.onkeydown=e=>{if(deviceTarget){
+window.onkeydown=e=>{
+ if(e.key==='Escape'&&grammar.active){grammar.close();return;}
+ if(e.target.tagName==='INPUT')return;
+ if(deviceTarget){
  if(e.key==='Escape'){leaveDevice();return;}
  const advance=e.key==='ArrowRight'||(e.key===' '&&e.target.tagName!=='BUTTON');
  if((deviceTarget.remote||deviceTarget.talk)&&(advance||e.key==='ArrowLeft')){
