@@ -23504,70 +23504,98 @@ for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(
     "I want people to know they can count on me. I try to earn that trust by listening, following through, and doing right by the people I work with and teach."
   ],
   "roles": [
-    {
-      "label": "Private SAT/ACT Tutor",
-      "title": "Private SAT/ACT Tutor",
-      "school": "Independent tutoring",
-      "date": "2011 – 2015",
-      "start": 2011,
-      "end": 2015,
-      "duties": [
-        "Planned one-on-one sessions around each student’s practice results and test date.",
-        "Worked through sample questions, timed practice, and strategies for checking answers."
-      ]
-    },
-    {
-      "label": "Gilbert Classical Academy",
-      "title": "English & Creative Writing Teacher",
-      "school": "Gilbert Classical Academy",
-      "date": "Aug 2012 – May 2014",
-      "start": 2012.5833333333333,
-      "end": 2014.4166666666667,
-      "duties": [
-        "Taught grades 9 and 10, led Socratic seminars, and helped design district writing assessments.",
-        "Designed and edited the school yearbook and founded The Phalanx, a student literary magazine.",
-        "Coached the high school chess team. Founded the Swing Dance Club and taught its classes."
-      ]
-    },
-    {
-      "label": "Mountain Pointe High School",
-      "title": "English Language Arts Teacher",
-      "school": "Mountain Pointe High School",
-      "date": "2014",
-      "start": 2014.4166666666667,
-      "end": 2015,
-      "duties": [
-        "Taught ninth- and tenth-grade English, planning lessons in reading, discussion, and writing.",
-        "Assessed student work and guided revision through feedback on evidence, organization, and clarity."
-      ]
-    },
-    {
-      "label": "ASA · English Teacher",
-      "title": "High School English Teacher",
-      "school": "Arizona School for the Arts",
-      "date": "Jan 2015 – Present",
-      "start": 2015,
-      "end": null,
-      "duties": [
-        "Teach literature and composition through close reading, writing conferences, and revision.",
-        "Advise independent student projects, from research questions to finished work.",
-        "Build Canvas courses and tools that help students track assignments and teachers follow up."
-      ]
-    },
-    {
-      "label": "ASA · Department Chair",
-      "title": "English Department Chair",
-      "school": "Arizona School for the Arts",
-      "date": "May 2019 – Present",
-      "start": 2019.3333333333333,
-      "end": null,
-      "duties": [
-        "Coach English teachers and mentor new colleagues.",
-        "Review unit plans and Canvas courses, and align writing expectations across grades.",
-        "Lead department meetings and use assessment results to guide instructional decisions."
-      ]
-    }
-  ],
+  {
+    "label": "Private Tutor",
+    "title": "Private SAT/ACT Tutor",
+    "school": "Independent tutoring",
+    "date": "2011 – 2015",
+    "start": 2011,
+    "end": 2015,
+    "duties": [
+      "Planned one-on-one sessions around each student’s practice results and test date.",
+      "Worked through sample questions, timed practice, and strategies for checking answers."
+    ],
+    "subtitle": "SAT & ACT",
+    "headings": [
+      "Individual instruction",
+      "Test strategies"
+    ]
+  },
+  {
+    "label": "Gilbert Classical Academy",
+    "title": "English & Creative Writing Teacher",
+    "school": "Gilbert Classical Academy",
+    "date": "Aug 2012 – May 2014",
+    "start": 2012.5833333333333,
+    "end": 2014.4166666666667,
+    "duties": [
+      "Taught grades 9 and 10, led Socratic seminars, and helped design district writing assessments.",
+      "Designed and edited the school yearbook and founded The Phalanx, a student literary magazine.",
+      "Coached the high school chess team. Founded the Swing Dance Club and taught its classes."
+    ],
+    "subtitle": "English & Creative Writing",
+    "headings": [
+      "Instruction & assessment",
+      "Yearbook & literary magazine",
+      "Coaching & clubs"
+    ]
+  },
+  {
+    "label": "Mountain Pointe High School",
+    "title": "English Language Arts Teacher",
+    "school": "Mountain Pointe High School",
+    "date": "2014",
+    "start": 2014.4166666666667,
+    "end": 2015,
+    "duties": [
+      "Taught ninth- and tenth-grade English, planning lessons in reading, discussion, and writing.",
+      "Assessed student work and guided revision through feedback on evidence, organization, and clarity."
+    ],
+    "subtitle": "English Teacher - 9th, 10th Grades",
+    "headings": [
+      "Lesson design",
+      "Feedback & revision"
+    ]
+  },
+  {
+    "label": "Arizona School for the Arts",
+    "title": "High School English Teacher",
+    "school": "Arizona School for the Arts",
+    "date": "Jan 2015 – Present",
+    "start": 2015,
+    "end": null,
+    "duties": [
+      "Teach literature and composition through close reading, writing conferences, and revision.",
+      "Advise independent student projects, from research questions to finished work.",
+      "Build Canvas courses and tools that help students track assignments and teachers follow up."
+    ],
+    "subtitle": "English Teacher - 9th, 10th, 12th Grades",
+    "headings": [
+      "Instruction",
+      "Student mentorship",
+      "Educational technology"
+    ]
+  },
+  {
+    "label": "Arizona School for the Arts",
+    "title": "English Department Chair",
+    "school": "Arizona School for the Arts",
+    "date": "May 2019 – Present",
+    "start": 2019.3333333333333,
+    "end": null,
+    "duties": [
+      "Coach English teachers and mentor new colleagues.",
+      "Review unit plans and Canvas courses, and align writing expectations across grades.",
+      "Lead department meetings and use assessment results to guide instructional decisions."
+    ],
+    "subtitle": "Department Chair (High School English)",
+    "headings": [
+      "Teacher development",
+      "Curriculum alignment",
+      "Department leadership"
+    ]
+  }
+],
   "items": [
     [
       1,
@@ -24254,50 +24282,78 @@ function hanging(e,x,y,z,w,h,angle,texture){
  exhibits.push({...e,x,y,z,w,h,angle});
 }
 const timeline=document.createElement('canvas');
-timeline.width=3072;timeline.height=960;
-const rowTop=218,rowHeight=136,axisLeft=840,axisRight=1830;
+timeline.width=4096;timeline.height=1280;
+const rowTop=179,rowHeight=204,axisLeft=1130,axisRight=2380;
 const date=new Date(),present=date.getFullYear()+date.getMonth()/12;
-const yearX=year=>axisLeft+(year-2011)/(Math.max(2020,present)-2011)*(axisRight-axisLeft);
-let selectedRole=roles.length-1,hoverRole=-1,timelineTexture;
-const roleColors=['#8ddcf7','#ffbe87','#d7b5ff','#87e4bb','#ffdd79'];
+const yearX=year=>axisLeft+(year-2011)/(present-2011)*(axisRight-axisLeft);
+let selectedRole=3,hoverRole=-1,timelineTexture,offset=0,limit=0;
+const roleColors=['#83b2d1','#e6a374','#bcabda','#89dfba','#efca76'];
 function drawTimeline(){
- const g=timeline.getContext('2d'),role=roles[selectedRole];
- g.fillStyle='#203d39';g.fillRect(0,0,timeline.width,timeline.height);
- text(g,'Work Experience',64,116,87,'Georgia','#fff2d9');
- for(const year of [2011,2015,2019,null]){
-  const x=yearX(year??present);
-  text(g,year===null?'Present':String(year),x-34,189,32,'Arial','#dce3c9');
-  g.fillStyle='#526b60';g.fillRect(x,202,2,690);
+ const g=timeline.getContext('2d'),role=roles[selectedRole],accent=roleColors[selectedRole],ivory='#fff4dc';
+ const fill=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const type=(s,x,y,font,c=ivory,max=4000,tracking=0)=>{
+  g.font=font;g.fillStyle=c;g.letterSpacing=tracking+'px';g.fillText(s,x,y,max);g.letterSpacing='0px';
+ };
+ const bg=g.createLinearGradient(0,0,4096,1280);bg.addColorStop(0,'#193b31');bg.addColorStop(1,'#0e2621');
+ fill(0,0,4096,1280,bg);
+ type('CAREER TIMELINE',96,113,'bold 47px Arial','#ebcd92',940,12);
+ for(let year=2011;year<=present;year++){
+  const x=yearX(year),major=(year-2011)%3===0;
+  fill(x,144,2,major?1055:16,major?'#ffffff39':'#ffffff60');
+  if(major){g.textAlign='center';type(String(year),x,113,'43px Arial');g.textAlign='left';}
  }
  roles.forEach((r,i)=>{
-  const y=rowTop+(i+.5)*rowHeight,hover=i===hoverRole,selected=i===selectedRole;
-  const color=roleColors[i%roleColors.length];
-  if(selected||hover){g.fillStyle=hover?'#46635c':'#2c5049';g.fillRect(38,y-52,1810,104);}
-  text(g,r.label,65,y+14,43,'Georgia',color);
-  g.fillStyle=color;const start=yearX(r.start),end=yearX(r.end??present);
-  g.fillRect(start,y-10,end-start,20);
-  if(selected){g.fillRect(39,y-51,8,102);g.fillRect(1980,66,180,10);}
-  if(selected||hover){g.beginPath();g.arc(start,y,15,0,TAU);g.fill();}
+  const y=rowTop+(i+.5)*rowHeight,color=roleColors[i],selected=i===selectedRole,hover=i===hoverRole;
+  if(i)fill(83,y-103,2360,2,'#ffffff30');
+  if(selected||hover){
+   fill(47,y-101,2400,202,color+(hover?'36':'20'));
+   fill(47,y-101,selected?10:5,202,color);
+  }
+  type(r.label,96,y-7,'54px Arial',ivory,980);
+  type(r.subtitle.toUpperCase(),98,y+59,'36px Arial','#d9e1d3',972,3);
+  const a=yearX(r.start),b=yearX(r.end??present);
+  fill(a,y-5,b-a,10,color);
+  for(const x of [a,b]){
+   g.save();if((selected||hover)&&x===a){g.shadowColor=color;g.shadowBlur=34;}
+   g.beginPath();g.arc(x,y,hover?17:14,0,TAU);g.fillStyle=color;g.fill();g.restore();
+   if(x===b&&!r.end){g.beginPath();g.arc(x,y,8,0,TAU);g.fillStyle='#112d26';g.fill();}
+  }
  });
- g.fillStyle='#91a290';g.fillRect(1910,105,3,775);
- const left=1980,w=1030;
- let y=wrap(g,role.title,left,174,w,65,70,'Georgia',roleColors[selectedRole%roleColors.length])+67;
- text(g,role.school,left,y,42,'Georgia','#fff3db');
- text(g,role.date,left,y+51,38,'Arial','#d2dfc8');y+=135;
- for(const duty of role.duties){y=wrap(g,duty,left,y,w,40,49,'Georgia','#fff3db')+79;}
+ fill(2520,75,3,1128,'#c8b789');
+ const left=2620,w=1350;
+ type(role.title,left,177,'bold 86px Georgia',ivory,w);
+ type(role.school,left,254,'53px Arial',ivory,w);
+ type(role.date.toUpperCase(),left,321,'37px Arial','#d1ddce',w,5);
+ fill(left,375,w,2,'#ffffff45');
+ let y=465;const lines=[];
+ g.font='43px Arial';
+ role.duties.forEach((d,i)=>{
+  lines.push([role.headings[i]?.toUpperCase()||'RESPONSIBILITY',y,true]);y+=61;
+  let line='';
+  for(const word of d.split(' ')){
+   const t=line?line+' '+word:word;
+   if(line&&g.measureText(t).width>w){lines.push([line,y]);y+=55;line=word;}else line=t;
+  }
+  lines.push([line,y]);y+=128;
+ });
+ limit=Math.max(0,y-128+28-1198);offset=Math.min(limit,Math.max(0,offset));
+ g.save();g.beginPath();g.rect(left,403,w,806);g.clip();
+ for(const [s,py,heading] of lines)type(s,left,py-offset,heading?'bold 36px Arial':'43px Arial',heading?accent:ivory,w,heading?5:0);
+ g.restore();
+ if(limit){fill(4020,403,9,806,'#ffffff30');let thumb=806*806/(806+limit);fill(4020,403+(806-thumb)*offset/limit,9,thumb,accent);}
  if(timelineTexture){timelineTexture.upload();app.renderNextFrame=true;}
 }
 drawTimeline();timelineTexture=mat('timeline',2,timeline);
-mount({zone:0,title:'Work Experience timeline',type:'timeline'},'west',-7.5,10.6,3.3125,'timeline');
+mount({zone:0,title:'Work History',type:'timeline'},'west',-7.5,10.6,3.3125,'timeline');
 function timelineRow(u,h,e){
- const px=(u/e.w+.5)*timeline.width,py=(.5-h/e.h)*timeline.height;
- const i=Math.floor((py-rowTop)/rowHeight);
- if(i<0||i>=roles.length)return -1;
- const role=roles[i];
- return (px>=42&&px<=axisLeft-18)||(px>=yearX(role.start)-26&&px<=yearX(role.end??present)+26)?i:-1;
+ const i=Math.floor(((.5-h/e.h)*1280-rowTop)/rowHeight);
+ return (u/e.w+.5)*4096<2500&&i>=0&&i<roles.length?i:-1;
 }
 function highlight(i){if(i!==hoverRole){hoverRole=i;drawTimeline();}}
-function selectRole(i){if(i>=0){selectedRole=i;drawTimeline();}}
+function selectRole(i){if(i>=0){selectedRole=i;offset=0;drawTimeline();}}
+canvas.addEventListener('wheel',e=>{
+ if(limit&&hit(e.clientX,e.clientY)?.detail){e.preventDefault();offset+=e.deltaY*(e.deltaMode?45:1);drawTimeline();}
+},{passive:false});
 function artCard(id,title,subtitle,motif,color){
  mat(id,2,graphic(1024,760,g=>{g.fillStyle=color;g.fillRect(0,0,1024,760);g.strokeStyle='#e1cca3';g.fillStyle='#e1cca3';g.lineWidth=3;
  if(motif==='video'){g.fillStyle='#162621';g.fillRect(0,0,1024,760);g.fillStyle='#f4e6cd';g.beginPath();g.moveTo(470,200);g.lineTo(470,340);g.lineTo(578,270);g.fill();}
@@ -24453,7 +24509,8 @@ function wallHeading(title,x,y,z,w,h,angle){
  const sub=title==='Education'||title==='Work History'?'EDUCATION & EXPERIENCE':
  ['Classroom Projects','Grammar Blocks'].includes(title)?'PROFESSIONAL PORTFOLIO':
  ['Guest Presentation','Letters of Recommendation'].includes(title)?'TESTIMONY & ACCOLADES':'PERSONAL PROJECTS';
- label(id,title,sub);
+ if(title==='Work History')mat(id,2,graphic(1536,288,g=>{g.fillStyle='#eee5d2';g.fillRect(0,0,1536,288);g.textAlign='center';text(g,title,768,198,160,'Georgia','#34362d');}));
+ else label(id,title,sub);
  const f=fixture(x,z,angle),width=Math.min(w,h*5.25);
  f.box(0,y-h/2-.025,0,width+.05,h+.05,.031,'#a68d62');
  f.panel(id,y,.021,width,h);
@@ -24922,7 +24979,7 @@ function hit(px,py){const r=canvas.getBoundingClientRect(),p=camera.camera.scree
  else {let nx=Math.sin(e.angle),nz=Math.cos(e.angle);dist=((e.x-o.x)*nx+(e.z-o.z)*nz)/(v.x*nx+v.z*nz);u=(o.x+dist*v.x-e.x)*nz-(o.z+dist*v.z-e.z)*nx;h=o.y+dist*v.y-e.y;
  if(e.note){const c=Math.cos(e.roll),s=Math.sin(e.roll);[u,h]=[c*u-s*h,s*u+c*h];}
  if(e.letter&&(Math.abs(u)>e.w/2||Math.abs(h)>e.h/2)){dist=(1.03-o.y)/v.y;u=o.x+dist*v.x-e.x;h=o.z+dist*v.z-14.32;}if(Math.abs(u)>e.w/2||Math.abs(h)>e.h/2)continue;}
- if(dist>0&&dist<min){min=dist;best={exhibit:e,row:e.type==='timeline'?timelineRow(u,h,e):-1};}}return best;}
+ if(dist>0&&dist<min){min=dist;best={exhibit:e,detail:e.type==='timeline'&&u/e.w+.5>.615,row:e.type==='timeline'?timelineRow(u,h,e):-1};}}return best;}
 function clear(u,v){return blockers.every(([ax,az,bx,bz,r])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((u-ax)*dx+(v-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(u-ax-t*dx,v-az-t*dz)>.20+r;});}
 const desktop=$('#desktop'),deck=$('#deck'),frame=$('#app-frame');
 let deviceView=null,slideIndex=0,slideRequest=0,deviceTarget=null,rotation=0;
@@ -25042,9 +25099,9 @@ canvas.onpointerdown=e=>{if(deviceTarget){
  else leaveDevice();
  return;
 }
-if(screenExhibit||drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,slop:e.pointerType==="touch"?12:4,moved:false};canvas.setPointerCapture(e.pointerId);};
+if(screenExhibit||drag||e.button!==0)return;drag={scroll:limit&&hit(e.clientX,e.clientY)?.detail,initial:offset,id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,slop:e.pointerType==="touch"?12:4,moved:false};canvas.setPointerCapture(e.pointerId);};
 canvas.onpointerleave=()=>highlight(gaze()?.row??-1);
-canvas.onpointermove=e=>{if(deviceTarget)return;if(!drag){const row=hit(e.clientX,e.clientY)?.row??-1;highlight(row>=0?row:gaze()?.row??-1);return;}if(e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>drag.slop)drag.moved=true;if(drag.moved){yaw-=(e.clientX-drag.x)*.004;pitch=Math.min(1.3,Math.max(-1.25,pitch-(e.clientY-drag.y)*.0035));setView();}drag.x=e.clientX;drag.y=e.clientY;};
+canvas.onpointermove=e=>{if(deviceTarget)return;if(!drag){const row=hit(e.clientX,e.clientY)?.row??-1;highlight(row>=0?row:gaze()?.row??-1);return;}if(e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>drag.slop)drag.moved=true;if(drag.moved&&drag.scroll&&Math.abs(e.clientY-drag.sy)>Math.abs(e.clientX-drag.sx)){offset=drag.initial+(drag.sy-e.clientY)*3;drawTimeline();return;}if(drag.moved){drag.scroll=false;yaw-=(e.clientX-drag.x)*.004;pitch=Math.min(1.3,Math.max(-1.25,pitch-(e.clientY-drag.y)*.0035));setView();}drag.x=e.clientX;drag.y=e.clientY;};
 canvas.onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){const obj=hit(drag.sx,drag.sy);if(obj?.row>=0)selectRole(obj.row);else if(obj&&obj.exhibit.type!=='timeline')details(obj.exhibit);}drag=null;};canvas.onpointercancel=()=>drag=null;
 window.onkeydown=e=>{
  if(e.key==='Escape'&&grammar.active){grammar.close();return;}
